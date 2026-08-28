@@ -1,0 +1,2437 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="hiresense-build" content="GPT-OSS-20B-safe-render-v3">
+  <title>HireSense — AI Hiring Panel</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,500;1,9..144,600&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#050806;
+  --bg-soft:#08110C;
+  --surface:#0B1510;
+  --surface-2:#0E1B14;
+  --surface-3:#14261C;
+  --border:#1D3A2B;
+  --border-soft:#13271E;
+  --text:#EAF7EF;
+  --text-dim:#A3B9AD;
+  --text-faint:#647D70;
+  --brass:#35D399;
+  --brass-soft:rgba(53,211,153,0.12);
+  --brass-strong:#168F63;
+  --brass-high:#9AF5C9;
+  --brass-deep:#063B29;
+  --good:#69E6A8;
+  --good-soft:rgba(105,230,168,0.12);
+  --warn:#B7D96A;
+  --warn-soft:rgba(183,217,106,0.11);
+  --bad:#F07C8C;
+  --bad-soft:rgba(240,124,140,0.11);
+  --tech:#55D6B0;
+  --tech-soft:rgba(85,214,176,0.11);
+  --hr:#7FE3A8;
+  --hr-soft:rgba(127,227,168,0.11);
+  --hm:#34C98B;
+  --hm-soft:rgba(52,201,139,0.11);
+  --sk:#A5D86A;
+  --sk-soft:rgba(165,216,106,0.11);
+  --radius-lg:16px;
+  --radius-md:10px;
+  --radius-sm:6px;
+  --shadow-1: 0 1px 0 rgba(255,255,255,0.035) inset, 0 1px 2px rgba(0,0,0,0.45), 0 16px 36px rgba(0,0,0,0.55), 0 0 0 1px rgba(53,211,153,0.025);
+  --shadow-2: 0 1px 0 rgba(255,255,255,0.05) inset, 0 2px 8px rgba(0,0,0,0.5), 0 30px 70px rgba(0,0,0,0.68), 0 0 60px rgba(18,143,99,0.08);
+  --metal: linear-gradient(145deg, #B8FFD9 0%, #35D399 28%, #128A60 66%, #063B29 100%);
+  --metal-shadow: 0 4px 10px rgba(0,0,0,0.45), 0 18px 42px rgba(18,143,99,0.24), inset 0 1px 0 rgba(255,255,255,0.58), inset 0 -12px 18px rgba(0,0,0,0.32);
+  --ease: cubic-bezier(.4,0,.2,1);
+}
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;}
+body{
+  background:
+    radial-gradient(ellipse 1000px 560px at 12% -8%, rgba(35,211,153,0.10), transparent 60%),
+    radial-gradient(ellipse 800px 560px at 92% 0%, rgba(127,227,168,0.035), transparent 55%),
+    radial-gradient(ellipse 900px 700px at 50% 110%, rgba(0,0,0,0.5), transparent 60%),
+    var(--bg);
+  color:var(--text);
+  font-family:'Inter',sans-serif;
+  min-height:100vh;
+  -webkit-font-smoothing:antialiased;
+  position:relative;
+}
+body::before{
+  content:"";position:fixed;inset:0;pointer-events:none;z-index:9999;opacity:.035;mix-blend-mode:overlay;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
+}
+::selection{background:var(--brass-soft);}
+.mono{font-family:'JetBrains Mono',monospace;}
+.display{font-family:'Fraunces',serif;}
+svg{display:block;}
+.icon{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0;}
+a{color:inherit;text-decoration:none;}
+button{font-family:inherit;}
+:focus-visible{outline:2px solid var(--brass);outline-offset:2px;}
+@media (prefers-reduced-motion: reduce){*{animation-duration:0.001ms !important;transition-duration:0.001ms !important;}}
+
+/* ============ scrollbar ============ */
+::-webkit-scrollbar{width:10px;height:10px;}
+::-webkit-scrollbar-track{background:transparent;}
+::-webkit-scrollbar-thumb{background:var(--surface-3);border-radius:10px;border:2px solid var(--bg);}
+
+/* ============ toast ============ */
+#toast-stack{position:fixed;bottom:20px;right:20px;z-index:999;display:flex;flex-direction:column;gap:10px;}
+.toast{background:var(--surface-2);border:1px solid var(--border);border-radius:var(--radius-md);padding:12px 16px;box-shadow:var(--shadow-2);font-size:13px;display:flex;align-items:center;gap:10px;animation:toastIn .25s var(--ease);max-width:320px;}
+.toast.err{border-color:rgba(194,96,106,0.4);}
+.toast.ok{border-color:rgba(143,191,134,0.35);}
+@keyframes toastIn{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:translateY(0);}}
+
+/* ============ LANDING ============ */
+#view-landing{display:none;}
+#view-landing.active{display:block;}
+.land-shell{min-height:100vh;display:flex;flex-direction:column;}
+.land-nav{display:flex;align-items:center;justify-content:space-between;padding:22px 48px;border-bottom:1px solid var(--border-soft);}
+.land-links{display:flex;gap:28px;font-size:13px;color:var(--text-dim);}
+.land-links a:hover{color:var(--text);}
+
+.seal-mark{width:34px;height:34px;border-radius:50%;background:var(--metal);display:flex;align-items:center;justify-content:center;box-shadow:var(--metal-shadow);position:relative;flex-shrink:0;}
+.seal-mark::after{content:"";position:absolute;inset:4px;border-radius:50%;border:1px dashed rgba(30,20,8,0.4);}
+.seal-mark svg{color:#031B12;width:16px;height:16px;position:relative;z-index:1;filter:drop-shadow(0 1px 0 rgba(255,255,255,0.25));}
+.brand{display:flex;align-items:center;gap:11px;cursor:pointer;}
+.brand-name{font-family:'Fraunces',serif;font-weight:600;font-size:16.5px;letter-spacing:-0.01em;}
+.brand-sub{font-size:10.5px;color:var(--text-faint);margin-top:-2px;letter-spacing:.02em;}
+
+.land-hero{flex:1;display:grid;grid-template-columns:1.08fr 0.92fr;gap:60px;align-items:center;padding:70px 48px;max-width:1320px;margin:0 auto;width:100%;}
+.eyebrow{display:inline-flex;align-items:center;gap:9px;font-size:11.5px;letter-spacing:0.04em;color:var(--brass);background:var(--brass-soft);border:1px solid rgba(53,211,153,0.28);padding:6px 13px;border-radius:20px;margin-bottom:24px;font-family:'JetBrains Mono',monospace;}
+.eyebrow .pulse{width:6px;height:6px;border-radius:50%;background:var(--brass);box-shadow:0 0 8px var(--brass);animation:pulse 2s infinite;}
+@keyframes pulse{0%,100%{opacity:1;}50%{opacity:.35;}}
+.hero-title{font-family:'Fraunces',serif;font-weight:600;font-size:54px;line-height:1.08;letter-spacing:-0.02em;margin:0 0 20px;}
+.hero-title em{font-style:italic;font-weight:500;background:linear-gradient(90deg,var(--brass),var(--sk));-webkit-background-clip:text;background-clip:text;color:transparent;}
+.hero-sub{font-size:15.5px;color:var(--text-dim);line-height:1.7;max-width:530px;margin-bottom:32px;}
+.hero-actions{display:flex;gap:12px;margin-bottom:46px;flex-wrap:wrap;}
+.hero-stats{display:flex;gap:38px;}
+.hero-stat b{display:block;font-family:'Fraunces',serif;font-size:23px;font-weight:600;}
+.hero-stat span{font-size:11px;color:var(--text-faint);}
+
+.hero-visual{position:relative;}
+.tribunal{position:relative;width:100%;aspect-ratio:1/1;max-width:440px;margin:0 auto;display:flex;align-items:center;justify-content:center;}
+.tribunal-ring{position:absolute;width:100%;height:100%;border:1px dashed var(--border);border-radius:50%;}
+.folder-node{position:absolute;width:118px;background:linear-gradient(180deg,var(--surface-2),var(--surface));border:1px solid var(--border);border-radius:var(--radius-md);padding:13px;box-shadow:var(--shadow-2);text-align:left;}
+.folder-node .fn-top{display:flex;align-items:center;gap:7px;margin-bottom:8px;}
+.folder-node .fn-icon{width:24px;height:24px;border-radius:6px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.folder-node .fn-title{font-size:10.5px;font-weight:600;}
+.folder-node .fn-score{font-family:'Fraunces',serif;font-size:18px;font-weight:700;margin-top:1px;}
+.folder-node .fn-tag{font-size:9px;color:var(--text-faint);font-family:'JetBrains Mono',monospace;text-transform:uppercase;letter-spacing:.04em;}
+.gavel-center{width:118px;height:118px;border-radius:50%;background:var(--metal);border:1px solid rgba(0,0,0,0.3);display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 4px 10px rgba(0,0,0,0.4), 0 20px 44px rgba(18,143,99,0.28), inset 0 2px 0 rgba(255,255,255,0.5), inset 0 -14px 22px rgba(0,0,0,0.32);position:relative;z-index:2;}
+.gavel-center::after{content:"";position:absolute;inset:7px;border-radius:50%;border:1px solid rgba(255,255,255,0.18);pointer-events:none;}
+.gavel-center b{font-family:'Fraunces',serif;font-size:26px;color:#031B12;text-shadow:0 1px 0 rgba(255,255,255,0.3);}
+.gavel-center span{font-size:9px;color:#063B29;text-transform:uppercase;letter-spacing:0.06em;margin-top:2px;font-weight:600;}
+
+.feature-strip{padding:38px 48px 76px;max-width:1320px;margin:0 auto;width:100%;display:grid;grid-template-columns:repeat(4,1fr);gap:16px;border-top:1px solid var(--border-soft);}
+
+.land-footer{border-top:1px solid var(--border-soft);padding:52px 48px 28px;}
+.footer-top{max-width:1320px;margin:0 auto;width:100%;display:flex;align-items:center;justify-content:space-between;padding-bottom:44px;flex-wrap:wrap;gap:20px;}
+.footer-grid{max-width:1320px;margin:0 auto;width:100%;display:grid;grid-template-columns:repeat(4,1fr);gap:32px;padding-bottom:36px;}
+.footer-col h4{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--text-faint);font-family:'JetBrains Mono',monospace;font-weight:600;margin:0 0 16px;}
+.footer-col a{display:block;font-size:13.5px;color:var(--text-dim);margin-bottom:11px;transition:color .15s var(--ease);}
+.footer-col a:hover{color:var(--brass-high);}
+.footer-brand-sub{font-size:12.5px;color:var(--text-faint);line-height:1.65;max-width:280px;margin-top:14px;}
+.footer-bottom{max-width:1320px;margin:0 auto;width:100%;display:flex;align-items:center;justify-content:space-between;padding-top:24px;border-top:1px solid var(--border-soft);flex-wrap:wrap;gap:16px;}
+.footer-copy{font-size:11.5px;color:var(--text-faint);font-family:'JetBrains Mono',monospace;}
+.social-row{display:flex;gap:10px;}
+.social-icon{width:32px;height:32px;border-radius:50%;background:var(--surface-2);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;color:var(--text-dim);transition:color .15s var(--ease),border-color .15s var(--ease),transform .15s var(--ease);}
+.social-icon:hover{color:var(--brass-high);border-color:rgba(53,211,153,0.35);transform:translateY(-2px);}
+.social-icon svg{width:15px;height:15px;}
+@media(max-width:900px){.footer-grid{grid-template-columns:1fr 1fr;}}
+@media(max-width:560px){.footer-grid{grid-template-columns:1fr;}.footer-bottom{flex-direction:column;align-items:flex-start;}.footer-top{flex-direction:column;align-items:flex-start;}}
+.feature-card{padding:20px;}
+.feature-card .fi{width:34px;height:34px;border-radius:9px;display:flex;align-items:center;justify-content:center;margin-bottom:14px;}
+.feature-card h3{font-family:'Fraunces',serif;font-size:14.5px;font-weight:600;margin:0 0 6px;}
+.feature-card p{font-size:12px;color:var(--text-faint);line-height:1.6;margin:0;}
+
+/* ============ APP SHELL ============ */
+#view-app{display:none;}
+#view-app.active{display:block;}
+.app{display:grid;grid-template-columns:250px 1fr;min-height:100vh;}
+.sidebar{background:linear-gradient(180deg, var(--bg-soft), var(--bg));border-right:1px solid var(--border-soft);padding:20px 14px;display:flex;flex-direction:column;gap:20px;position:sticky;top:0;height:100vh;overflow-y:auto;}
+.brand-row{display:flex;align-items:center;gap:10px;padding:2px 8px 0;cursor:pointer;}
+.nav-group{display:flex;flex-direction:column;gap:2px;}
+.nav-label{font-size:10px;text-transform:uppercase;letter-spacing:0.08em;color:var(--text-faint);padding:0 10px;margin:10px 0 6px;font-family:'JetBrains Mono',monospace;}
+.nav-item{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:9px;font-size:13px;color:var(--text-dim);cursor:pointer;transition:background .15s, color .15s;border:1px solid transparent;}
+.nav-item:hover{background:var(--surface);color:var(--text);}
+.nav-item.active{background:var(--surface-2);color:var(--text);border-color:var(--border);box-shadow:var(--shadow-1);}
+.nav-item .icon{opacity:.8;}
+.nav-item.active .icon{opacity:1;color:var(--brass);}
+.nav-badge{margin-left:auto;font-size:9.5px;font-family:'JetBrains Mono',monospace;color:var(--text-faint);background:var(--surface-3);padding:1px 6px;border-radius:10px;}
+.sidebar-footer{margin-top:auto;background:var(--surface);border:1px solid var(--border-soft);border-radius:var(--radius-md);padding:11px;display:flex;align-items:center;gap:10px;}
+.avatar-sm{width:30px;height:30px;border-radius:8px;background:linear-gradient(135deg,#173A2A,#10251C);flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;color:var(--brass);}
+.footer-name{font-size:12.5px;font-weight:500;}
+.footer-role{font-size:10.5px;color:var(--text-faint);}
+
+.main{padding:26px 34px 70px;max-width:1420px;}
+.crumb{display:flex;align-items:center;gap:6px;font-size:11.5px;color:var(--text-faint);margin-bottom:10px;}
+.crumb a{cursor:pointer;}
+.crumb a:hover{color:var(--text-dim);}
+.crumb .sep{opacity:.5;}
+.crumb .current{color:var(--text-dim);}
+.topbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:26px;gap:20px;flex-wrap:wrap;}
+.topbar-left h1{font-family:'Fraunces',serif;font-size:23px;font-weight:600;margin:0 0 4px;letter-spacing:-0.01em;}
+.topbar-left .sub{font-size:12.5px;color:var(--text-faint);}
+.topbar-actions{display:flex;align-items:center;gap:10px;}
+.btn{padding:9px 16px;border-radius:9px;font-size:13px;font-weight:500;border:1px solid var(--border);cursor:pointer;display:inline-flex;align-items:center;gap:7px;background:var(--surface);color:var(--text-dim);transition:.15s;white-space:nowrap;}
+.btn:hover{color:var(--text);border-color:var(--text-faint);}
+.btn-primary{background:var(--metal);color:#031B12;border:1px solid rgba(0,0,0,0.25);font-weight:600;box-shadow:0 2px 4px rgba(0,0,0,0.3), 0 10px 22px rgba(18,143,99,0.26), inset 0 1px 0 rgba(255,255,255,0.45), inset 0 -6px 10px rgba(0,0,0,0.22);transition:.15s;}
+.btn-primary:hover{filter:brightness(1.08);transform:translateY(-1px);box-shadow:0 3px 6px rgba(0,0,0,0.32), 0 14px 28px rgba(18,143,99,0.34), inset 0 1px 0 rgba(255,255,255,0.5), inset 0 -6px 10px rgba(0,0,0,0.22);}
+.btn-primary:active{transform:translateY(0);filter:brightness(0.98);}
+.btn-primary:disabled{opacity:.55;cursor:not-allowed;filter:none;transform:none;}
+.btn-ghost{background:transparent;}
+.btn-sm{padding:6px 12px;font-size:12px;}
+
+.card{background:linear-gradient(180deg, var(--surface-2), var(--surface));border:1px solid var(--border-soft);border-radius:var(--radius-lg);box-shadow:var(--shadow-1);padding:20px;position:relative;}
+.card::before{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(180deg, rgba(255,255,255,0.03), transparent 40%);pointer-events:none;}
+.card:has(.verdict-card){box-shadow:var(--shadow-2), 0 0 0 1px rgba(53,211,153,0.16) inset;}
+.card-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;gap:12px;}
+.card-title{font-family:'Fraunces',serif;font-size:15px;font-weight:600;}
+.card-title .sub{display:block;font-family:'Inter',sans-serif;font-size:11px;color:var(--text-faint);font-weight:400;margin-top:2px;}
+
+.stat-row{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:18px;}
+.stat-card{padding:16px 18px;}
+.stat-label{font-size:11px;color:var(--text-faint);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:8px;font-family:'JetBrains Mono',monospace;}
+.stat-value{font-family:'Fraunces',serif;font-size:27px;font-weight:600;letter-spacing:-0.01em;}
+.stat-delta{font-size:11px;margin-top:6px;color:var(--text-faint);}
+
+.dash-grid{display:grid;grid-template-columns:1.4fr 1fr;gap:16px;}
+.col{display:flex;flex-direction:column;gap:16px;}
+
+.cand-row{display:flex;align-items:center;gap:12px;padding:12px 8px;border-radius:10px;border-bottom:1px solid var(--border-soft);cursor:pointer;transition:background .15s, transform .15s;}
+.cand-row:last-child{border-bottom:none;}
+.cand-row:hover{background:var(--surface-3);transform:translateX(2px);}
+.avatar{width:38px;height:38px;border-radius:9px;flex-shrink:0;background:linear-gradient(135deg, var(--surface-3), var(--surface));border:1px solid var(--border-soft);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;color:var(--text-dim);}
+.cand-name{font-size:13px;font-weight:500;}
+.cand-role{font-size:11px;color:var(--text-faint);}
+.score-pill{margin-left:auto;font-family:'JetBrains Mono',monospace;font-size:11.5px;font-weight:600;padding:4px 10px;border-radius:20px;white-space:nowrap;}
+.score-good{background:var(--good-soft);color:var(--good);}
+.score-warn{background:var(--warn-soft);color:var(--warn);}
+.score-bad{background:var(--bad-soft);color:var(--bad);}
+.status-pill{font-size:10px;font-family:'JetBrains Mono',monospace;padding:3px 9px;border-radius:20px;text-transform:uppercase;letter-spacing:.03em;white-space:nowrap;}
+.status-new{background:var(--surface-3);color:var(--text-faint);}
+.status-running{background:var(--brass-soft);color:var(--brass);}
+.status-complete{background:var(--good-soft);color:var(--good);}
+.status-error{background:var(--bad-soft);color:var(--bad);}
+
+.empty-state{padding:50px 20px;text-align:center;color:var(--text-faint);}
+.empty-state svg{margin:0 auto 14px;color:var(--text-faint);opacity:.6;}
+.empty-state h3{font-family:'Fraunces',serif;color:var(--text-dim);font-size:16px;margin:0 0 6px;}
+.empty-state p{font-size:12.5px;margin:0 0 18px;}
+
+.subview{display:none;animation:fadeUp .25s var(--ease);}
+.subview.active{display:block;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:translateY(0);}}
+
+/* New case form */
+.form-row{display:flex;flex-direction:column;gap:6px;margin-bottom:16px;}
+.form-row label{font-size:11.5px;color:var(--text-dim);font-weight:500;}
+.form-row .hint{font-size:10.5px;color:var(--text-faint);}
+.form-row input,.form-row select,.form-row textarea{background:var(--bg-soft);border:1px solid var(--border-soft);border-radius:9px;padding:10px 12px;color:var(--text);font-size:12.5px;font-family:inherit;resize:vertical;}
+.form-row textarea{min-height:140px;line-height:1.6;font-family:'JetBrains Mono',monospace;font-size:12px;}
+.form-row input:focus,.form-row select:focus,.form-row textarea:focus{outline:none;border-color:var(--brass);}
+.form-cols{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+
+/* ============ resume file upload ============ */
+.upload-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+.upload-btn{display:inline-flex;align-items:center;gap:6px;padding:7px 13px;border-radius:8px;font-size:11.5px;font-weight:500;border:1px solid var(--border);background:var(--surface);color:var(--text-dim);cursor:pointer;transition:.15s;}
+.upload-btn:hover{border-color:rgba(53,211,153,0.35);color:var(--text);}
+.upload-btn svg{width:14px;height:14px;}
+.upload-filename{font-size:11px;color:var(--text-faint);font-family:'JetBrains Mono',monospace;display:flex;align-items:center;gap:6px;}
+.upload-filename.ok{color:var(--good);}
+.upload-filename .spinner{width:11px;height:11px;border-width:2px;}
+
+/* Stepper */
+.stepper{display:flex;align-items:center;margin-bottom:26px;gap:0;flex-wrap:wrap;}
+.step{display:flex;align-items:center;gap:10px;padding:10px 16px 10px 10px;border-radius:20px;background:var(--surface);border:1px solid var(--border-soft);}
+.step-num{width:26px;height:26px;border-radius:50%;background:var(--surface-3);color:var(--text-faint);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;font-family:'JetBrains Mono',monospace;flex-shrink:0;}
+.step.done .step-num{background:var(--good-soft);color:var(--good);}
+.step.active .step-num{background:var(--brass);color:#031B12;box-shadow:0 0 0 4px var(--brass-soft);}
+.step.error .step-num{background:var(--bad-soft);color:var(--bad);}
+.step-label{font-size:12.5px;color:var(--text-dim);}
+.step.active .step-label, .step.done .step-label{color:var(--text);}
+.step-connector{width:34px;height:1px;background:var(--border);margin:0 6px;flex-shrink:0;}
+@media(max-width:900px){.step-connector{display:none;}.stepper{gap:8px;}}
+
+.pipeline-card{margin-bottom:18px;}
+.pipeline-card.pending{opacity:.45;}
+.loading-row{display:flex;align-items:center;gap:12px;padding:20px 4px;color:var(--text-faint);font-size:12.5px;}
+.spinner{width:16px;height:16px;border-radius:50%;border:2px solid var(--border);border-top-color:var(--brass);animation:spin .7s linear infinite;flex-shrink:0;}
+@keyframes spin{to{transform:rotate(360deg);}}
+
+.claim-chip{display:inline-block;background:var(--surface-3);border:1px solid var(--border-soft);border-radius:20px;padding:5px 12px;font-size:11.5px;color:var(--text-dim);margin:0 6px 6px 0;}
+.skill-chip{display:inline-block;background:var(--brass-soft);border:1px solid rgba(53,211,153,0.24);border-radius:20px;padding:5px 12px;font-size:11.5px;color:var(--brass);margin:0 6px 6px 0;font-family:'JetBrains Mono',monospace;}
+
+.opinion-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;}
+@media(max-width:1180px){.opinion-grid{grid-template-columns:repeat(2,1fr);}}
+.opinion-card{padding:16px;border-radius:var(--radius-md);background:var(--surface);border:1px solid var(--border-soft);}
+.opinion-card.sealed{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:10px;min-height:200px;}
+.seal-mini{width:44px;height:44px;border-radius:50%;background:radial-gradient(circle at 32% 28%, #17382A, var(--surface-3) 60%);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;color:var(--text-faint);}
+.op-head{display:flex;align-items:center;gap:9px;margin-bottom:10px;}
+.op-icon{width:28px;height:28px;border-radius:7px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.op-name{font-size:12.5px;font-weight:600;}
+.op-conf{font-size:9.5px;color:var(--text-faint);text-transform:uppercase;letter-spacing:.03em;font-family:'JetBrains Mono',monospace;}
+.op-score{font-family:'Fraunces',serif;font-size:26px;font-weight:700;margin-left:auto;}
+.op-verdict{font-size:12px;color:var(--text-dim);line-height:1.55;margin-bottom:10px;}
+.op-quote{border-left:2px solid var(--border);padding:6px 0 6px 10px;margin-bottom:8px;font-size:11.5px;color:var(--text-dim);font-style:italic;line-height:1.5;}
+.op-quote .qn{display:block;font-style:normal;font-size:10px;color:var(--text-faint);margin-top:3px;}
+.op-concerns{margin-top:10px;padding-top:10px;border-top:1px solid var(--border-soft);}
+.op-concerns .oc-label{font-size:9.5px;text-transform:uppercase;letter-spacing:.04em;color:var(--bad);margin-bottom:5px;font-family:'JetBrains Mono',monospace;}
+.op-concerns li{font-size:11px;color:var(--text-faint);margin-bottom:3px;}
+
+.debate-transcript{display:flex;flex-direction:column;gap:14px;}
+.debate-turn{display:flex;gap:12px;padding:10px;border-radius:10px;transition:background .2s;}
+.debate-turn.speaking{background:var(--surface-3);}
+.dt-avatar{width:32px;height:32px;border-radius:8px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.dt-body{flex:1;}
+.dt-name{font-size:12px;font-weight:600;margin-bottom:3px;}
+.dt-text{font-size:12.5px;color:var(--text-dim);line-height:1.6;}
+.dt-revised{display:inline-flex;align-items:center;gap:5px;margin-top:6px;font-size:10.5px;font-family:'JetBrains Mono',monospace;background:var(--warn-soft);color:var(--warn);padding:2px 9px;border-radius:20px;}
+.disagree-box{margin-top:16px;background:var(--warn-soft);border:1px solid rgba(217,165,92,0.3);border-radius:var(--radius-md);padding:14px 16px;}
+.disagree-box .db-label{font-size:11px;font-weight:600;color:var(--warn);margin-bottom:8px;font-family:'JetBrains Mono',monospace;text-transform:uppercase;letter-spacing:.03em;}
+.disagree-box li{font-size:12px;color:var(--text-dim);margin-bottom:5px;line-height:1.5;}
+
+.verdict-card{text-align:center;padding:36px 24px;}
+.verdict-seal{width:100px;height:100px;border-radius:50%;margin:0 auto 18px;background:var(--metal);border:1px solid rgba(0,0,0,0.3);display:flex;align-items:center;justify-content:center;box-shadow:0 4px 10px rgba(0,0,0,0.42), 0 22px 48px rgba(18,143,99,0.30), inset 0 2px 0 rgba(255,255,255,0.5), inset 0 -14px 20px rgba(0,0,0,0.32);position:relative;animation:stampIn .5s var(--ease);}
+.verdict-seal::after{content:"";position:absolute;inset:6px;border-radius:50%;border:1px solid rgba(255,255,255,0.16);pointer-events:none;}
+@keyframes stampIn{0%{transform:scale(1.5) rotate(-8deg);opacity:0;}60%{transform:scale(0.94) rotate(2deg);opacity:1;}100%{transform:scale(1) rotate(0);}}
+.verdict-seal .icon{width:38px;height:38px;color:#031B12;filter:drop-shadow(0 1px 0 rgba(255,255,255,0.3));}
+.verdict-rec{font-family:'Fraunces',serif;font-size:28px;font-weight:600;margin-bottom:6px;}
+.verdict-conf{font-size:12.5px;color:var(--text-faint);margin-bottom:22px;font-family:'JetBrains Mono',monospace;text-transform:uppercase;letter-spacing:.04em;}
+.verdict-reasoning{max-width:620px;margin:0 auto 26px;font-size:13.5px;color:var(--text-dim);line-height:1.7;}
+.verdict-cols{display:grid;grid-template-columns:1fr 1fr;gap:16px;text-align:left;max-width:700px;margin:0 auto;}
+@media(max-width:700px){.verdict-cols{grid-template-columns:1fr;}}
+.vc-box{background:var(--surface);border:1px solid var(--border-soft);border-radius:var(--radius-md);padding:14px 16px;}
+.vc-box .vc-label{font-size:10.5px;text-transform:uppercase;letter-spacing:.04em;margin-bottom:8px;font-family:'JetBrains Mono',monospace;}
+.vc-box.strengths .vc-label{color:var(--good);}
+.vc-box.concerns .vc-label{color:var(--bad);}
+.vc-box li{font-size:12px;color:var(--text-dim);margin-bottom:6px;line-height:1.5;}
+.rec-good{color:var(--good);} .rec-warn{color:var(--warn);} .rec-bad{color:var(--bad);}
+
+.tabs{display:flex;gap:6px;margin-bottom:22px;background:var(--surface);border:1px solid var(--border-soft);padding:4px;border-radius:11px;width:fit-content;flex-wrap:wrap;}
+.tab{padding:8px 16px;border-radius:8px;font-size:12.5px;font-weight:500;color:var(--text-faint);cursor:pointer;display:flex;align-items:center;gap:7px;}
+.tab.active{background:var(--surface-3);color:var(--text);box-shadow:var(--shadow-1);}
+.agent-summary{display:grid;grid-template-columns:1fr 2fr;gap:16px;margin-bottom:20px;}
+@media(max-width:1180px){.agent-summary{grid-template-columns:1fr;}}
+.agent-avg-ring{width:120px;height:120px;margin:0 auto 12px;position:relative;display:flex;align-items:center;justify-content:center;}
+.agent-avg-ring b{position:absolute;font-family:'Fraunces',serif;font-size:24px;}
+.thread-item{padding:11px 4px;border-bottom:1px solid var(--border-soft);cursor:pointer;}
+.thread-item:hover{background:var(--surface-3);border-radius:8px;}
+.thread-item:last-child{border-bottom:none;}
+.thread-top{display:flex;align-items:center;gap:8px;margin-bottom:5px;}
+.thread-time{margin-left:auto;font-size:10.5px;color:var(--text-faint);}
+.thread-quote{font-size:12px;color:var(--text-dim);line-height:1.55;font-style:italic;}
+
+.report-row{display:flex;align-items:center;gap:14px;padding:14px 16px;border-bottom:1px solid var(--border-soft);cursor:pointer;}
+.report-row:last-child{border-bottom:none;}
+.report-row:hover{background:var(--surface-3);border-radius:10px;}
+.report-icon{width:38px;height:38px;border-radius:10px;background:var(--surface-3);display:flex;align-items:center;justify-content:center;color:var(--text-dim);flex-shrink:0;}
+.report-title{font-size:13px;font-weight:600;}
+.report-meta{font-size:11px;color:var(--text-faint);margin-top:2px;}
+.report-right{margin-left:auto;display:flex;align-items:center;gap:14px;}
+
+.toggle-row{display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--border-soft);}
+.toggle-row:last-child{border-bottom:none;}
+.toggle-row .t-title{font-size:12.5px;font-weight:500;}
+.toggle-row .t-sub{font-size:11px;color:var(--text-faint);margin-top:2px;}
+.switch{width:38px;height:22px;border-radius:20px;background:var(--surface-3);position:relative;cursor:pointer;flex-shrink:0;}
+.switch.on{background:var(--brass);}
+.switch::after{content:"";position:absolute;width:16px;height:16px;border-radius:50%;background:#fff;top:3px;left:3px;transition:.15s;}
+.switch.on::after{left:19px;}
+
+@media (max-width: 1180px){
+  .dash-grid{grid-template-columns:1fr;}
+  .land-hero{grid-template-columns:1fr;}
+  .feature-strip{grid-template-columns:repeat(2,1fr);}
+  .form-cols{grid-template-columns:1fr;}
+}
+@media (max-width: 860px){
+  .app{grid-template-columns:1fr;}
+  .sidebar{position:relative;height:auto;}
+  .stat-row{grid-template-columns:repeat(2,1fr);}
+}
+
+/* ============================================================
+   PREMIUM DARK GREEN / BLACK SAAS THEME
+   ============================================================ */
+body{
+  background:
+    radial-gradient(ellipse 900px 520px at 8% -10%, rgba(35,211,153,.13), transparent 58%),
+    radial-gradient(ellipse 720px 520px at 96% 8%, rgba(16,185,129,.07), transparent 58%),
+    radial-gradient(ellipse 1000px 620px at 50% 115%, rgba(0,0,0,.72), transparent 62%),
+    linear-gradient(180deg,#050806 0%,#06100B 45%,#040705 100%);
+}
+body::after{
+  content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;opacity:.18;
+  background-image:
+    linear-gradient(rgba(53,211,153,.035) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(53,211,153,.035) 1px,transparent 1px);
+  background-size:48px 48px;
+  mask-image:linear-gradient(to bottom,black,transparent 85%);
+}
+.land-nav{
+  background:rgba(5,8,6,.68);
+  backdrop-filter:blur(18px);
+  -webkit-backdrop-filter:blur(18px);
+  box-shadow:0 1px 0 rgba(53,211,153,.035);
+}
+.brand-name{letter-spacing:-.025em;}
+.seal-mark{
+  background:linear-gradient(145deg,#B8FFD9 0%,#35D399 30%,#128A60 68%,#063B29 100%);
+  box-shadow:0 5px 16px rgba(18,143,99,.25),0 0 26px rgba(53,211,153,.08),inset 0 1px 0 rgba(255,255,255,.55);
+}
+.eyebrow{
+  box-shadow:0 8px 24px rgba(0,0,0,.18),inset 0 1px 0 rgba(255,255,255,.025);
+  backdrop-filter:blur(10px);
+}
+.hero-title{letter-spacing:-.035em;}
+.hero-title em{
+  background:linear-gradient(90deg,#9AF5C9 0%,#35D399 45%,#8BE28C 100%);
+  -webkit-background-clip:text;background-clip:text;
+}
+.hero-sub{color:#9DB5A8;}
+.hero-visual{
+  filter:drop-shadow(0 30px 70px rgba(0,0,0,.42));
+}
+.tribunal-ring{
+  border-color:rgba(53,211,153,.18);
+  box-shadow:0 0 80px rgba(53,211,153,.04);
+}
+.gavel-center{
+  background:linear-gradient(145deg,#B8FFD9 0%,#35D399 28%,#128A60 66%,#063B29 100%);
+  box-shadow:0 5px 12px rgba(0,0,0,.48),0 24px 55px rgba(18,143,99,.30),0 0 55px rgba(53,211,153,.12),inset 0 2px 0 rgba(255,255,255,.55),inset 0 -15px 22px rgba(0,0,0,.32);
+}
+.folder-node{
+  background:linear-gradient(145deg,rgba(16,31,23,.94),rgba(7,15,11,.96));
+  border-color:rgba(53,211,153,.12);
+  box-shadow:0 18px 45px rgba(0,0,0,.52),inset 0 1px 0 rgba(255,255,255,.035);
+  backdrop-filter:blur(14px);
+}
+.feature-card{
+  border:1px solid rgba(53,211,153,.07);
+  border-radius:14px;
+  background:linear-gradient(145deg,rgba(14,27,20,.42),rgba(7,13,10,.18));
+  box-shadow:0 14px 35px rgba(0,0,0,.18);
+  transition:transform .2s var(--ease),border-color .2s,box-shadow .2s,background .2s;
+}
+.feature-card:hover{
+  transform:translateY(-4px);
+  border-color:rgba(53,211,153,.18);
+  box-shadow:0 20px 45px rgba(0,0,0,.32),0 0 30px rgba(53,211,153,.045);
+  background:linear-gradient(145deg,rgba(16,35,25,.60),rgba(7,14,10,.28));
+}
+.feature-strip{border-top-color:rgba(53,211,153,.09);}
+.sidebar{
+  background:
+    radial-gradient(ellipse 360px 500px at 0 0,rgba(53,211,153,.045),transparent 60%),
+    linear-gradient(180deg,#07100B,#040806);
+  box-shadow:10px 0 40px rgba(0,0,0,.16);
+}
+.nav-item{transition:background .18s,color .18s,border-color .18s,transform .18s,box-shadow .18s;}
+.nav-item:hover{background:rgba(18,50,35,.42);border-color:rgba(53,211,153,.06);transform:translateX(2px);}
+.nav-item.active{
+  background:linear-gradient(90deg,rgba(53,211,153,.12),rgba(53,211,153,.035));
+  border-color:rgba(53,211,153,.16);
+  box-shadow:0 8px 22px rgba(0,0,0,.22),inset 3px 0 0 #35D399;
+}
+.nav-item.active .icon{color:#35D399;}
+.card{
+  background:
+    linear-gradient(145deg,rgba(16,30,22,.92),rgba(7,14,10,.94));
+  border-color:rgba(53,211,153,.085);
+  box-shadow:0 18px 48px rgba(0,0,0,.34),inset 0 1px 0 rgba(255,255,255,.035);
+  backdrop-filter:blur(16px);
+  -webkit-backdrop-filter:blur(16px);
+  overflow:hidden;
+}
+.card::after{
+  content:"";position:absolute;inset:-1px;border-radius:inherit;pointer-events:none;
+  background:linear-gradient(120deg,rgba(53,211,153,.08),transparent 28%,transparent 72%,rgba(53,211,153,.025));
+  opacity:.7;
+}
+.btn{
+  background:rgba(10,21,15,.78);
+  border-color:rgba(53,211,153,.12);
+  box-shadow:0 8px 22px rgba(0,0,0,.18),inset 0 1px 0 rgba(255,255,255,.025);
+  backdrop-filter:blur(12px);
+}
+.btn:hover{
+  border-color:rgba(53,211,153,.28);
+  background:rgba(16,35,25,.82);
+  box-shadow:0 12px 28px rgba(0,0,0,.28),0 0 24px rgba(53,211,153,.05);
+  transform:translateY(-1px);
+}
+.btn-primary{
+  background:linear-gradient(135deg,#9AF5C9 0%,#35D399 34%,#128A60 72%,#075238 100%);
+  color:#031B12;
+  border-color:rgba(154,245,201,.24);
+  box-shadow:0 3px 8px rgba(0,0,0,.34),0 14px 30px rgba(18,143,99,.24),0 0 28px rgba(53,211,153,.10),inset 0 1px 0 rgba(255,255,255,.58),inset 0 -7px 12px rgba(0,0,0,.18);
+}
+.btn-primary:hover{
+  filter:brightness(1.06);
+  box-shadow:0 5px 12px rgba(0,0,0,.38),0 18px 36px rgba(18,143,99,.30),0 0 34px rgba(53,211,153,.13),inset 0 1px 0 rgba(255,255,255,.62);
+}
+.stat-card{
+  background:linear-gradient(145deg,rgba(14,29,21,.9),rgba(7,14,10,.94));
+}
+.cand-row:hover,.thread-item:hover,.report-row:hover{
+  background:linear-gradient(90deg,rgba(20,45,31,.55),rgba(11,23,16,.35));
+}
+.avatar{
+  background:linear-gradient(145deg,#173A2A,#09150F);
+  border-color:rgba(53,211,153,.10);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.03);
+}
+.sidebar-footer{
+  background:linear-gradient(145deg,rgba(15,31,22,.9),rgba(7,14,10,.95));
+  border-color:rgba(53,211,153,.08);
+  box-shadow:0 15px 35px rgba(0,0,0,.25);
+}
+.form-row input,.form-row select,.form-row textarea{
+  background:rgba(4,10,7,.72);
+  border-color:rgba(53,211,153,.10);
+  box-shadow:inset 0 1px 2px rgba(0,0,0,.25);
+}
+.form-row input:focus,.form-row select:focus,.form-row textarea:focus{
+  border-color:rgba(53,211,153,.45);
+  box-shadow:0 0 0 3px rgba(53,211,153,.07),0 8px 25px rgba(0,0,0,.18);
+}
+.tabs{
+  background:rgba(8,17,12,.72);
+  border-color:rgba(53,211,153,.08);
+  box-shadow:0 10px 28px rgba(0,0,0,.22);
+}
+.tab.active{
+  background:linear-gradient(145deg,rgba(25,52,37,.78),rgba(12,27,19,.85));
+  color:#EAF7EF;
+  box-shadow:0 7px 20px rgba(0,0,0,.25),inset 0 1px 0 rgba(255,255,255,.035);
+}
+.step{
+  background:rgba(10,20,14,.72);
+  border-color:rgba(53,211,153,.08);
+}
+.step.active .step-num{
+  background:#35D399;color:#031B12;
+  box-shadow:0 0 0 4px rgba(53,211,153,.10),0 0 20px rgba(53,211,153,.16);
+}
+.opinion-card{
+  background:linear-gradient(145deg,rgba(11,23,16,.92),rgba(6,12,9,.96));
+  border-color:rgba(53,211,153,.075);
+  box-shadow:0 12px 32px rgba(0,0,0,.22),inset 0 1px 0 rgba(255,255,255,.025);
+}
+.opinion-card:hover{
+  border-color:rgba(53,211,153,.16);
+  box-shadow:0 18px 40px rgba(0,0,0,.30),0 0 26px rgba(53,211,153,.035);
+}
+.debate-turn.speaking{
+  background:linear-gradient(90deg,rgba(22,52,36,.58),rgba(11,23,16,.35));
+  box-shadow:inset 3px 0 0 rgba(53,211,153,.55);
+}
+.disagree-box{
+  background:rgba(61,75,25,.10);
+  border-color:rgba(183,217,106,.20);
+}
+.verdict-card{
+  background:
+    radial-gradient(ellipse 500px 260px at 50% 0,rgba(53,211,153,.09),transparent 65%),
+    linear-gradient(145deg,rgba(14,29,21,.94),rgba(6,12,9,.97));
+}
+.verdict-seal{
+  background:linear-gradient(145deg,#B8FFD9 0%,#35D399 28%,#128A60 66%,#063B29 100%);
+  box-shadow:0 5px 12px rgba(0,0,0,.48),0 26px 60px rgba(18,143,99,.30),0 0 55px rgba(53,211,153,.12),inset 0 2px 0 rgba(255,255,255,.55),inset 0 -15px 22px rgba(0,0,0,.32);
+}
+.spinner{border-top-color:#35D399;box-shadow:0 0 12px rgba(53,211,153,.14);}
+.switch.on{background:#35D399;box-shadow:0 0 16px rgba(53,211,153,.16);}
+.claim-chip{
+  background:rgba(12,25,18,.76);
+  border-color:rgba(53,211,153,.07);
+}
+.skill-chip{
+  background:rgba(53,211,153,.10);
+  border-color:rgba(53,211,153,.20);
+  color:#69E6A8;
+  box-shadow:0 4px 12px rgba(0,0,0,.12);
+}
+::selection{background:rgba(53,211,153,.22);color:#EAF7EF;}
+
+
+/* ============================================================
+   PREMIUM SAAS ENHANCEMENT — typography, depth & motion
+   ============================================================ */
+:root{
+  --bg:#030604;
+  --bg-soft:#07100B;
+  --surface:#0A1510;
+  --surface-2:#0D1C14;
+  --surface-3:#13271D;
+  --border:#1D3A2A;
+  --border-soft:#14281E;
+  --text:#F2F8F4;
+  --text-dim:#AFC0B6;
+  --text-faint:#71877A;
+  --brass:#39D98A;
+  --brass-soft:rgba(57,217,138,.11);
+  --brass-strong:#159A5B;
+  --brass-high:#8AF0BA;
+  --brass-deep:#075331;
+  --shadow-1:0 1px 0 rgba(255,255,255,.045) inset,0 8px 24px rgba(0,0,0,.32),0 1px 2px rgba(0,0,0,.4);
+  --shadow-2:0 1px 0 rgba(255,255,255,.055) inset,0 18px 50px rgba(0,0,0,.46),0 3px 10px rgba(0,0,0,.35);
+  --ease:cubic-bezier(.22,1,.36,1);
+}
+
+body{
+  background:
+    radial-gradient(900px 500px at 8% -8%,rgba(35,185,111,.13),transparent 62%),
+    radial-gradient(800px 520px at 95% 5%,rgba(17,91,61,.16),transparent 58%),
+    radial-gradient(900px 650px at 50% 110%,rgba(0,0,0,.7),transparent 60%),
+    var(--bg);
+}
+body::after{
+  content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;opacity:.18;
+  background-image:linear-gradient(rgba(92,255,165,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(92,255,165,.035) 1px,transparent 1px);
+  background-size:56px 56px;
+  mask-image:linear-gradient(to bottom,black,transparent 82%);
+}
+
+/* Larger, more readable type */
+.land-links{font-size:14px;}
+.brand-name{font-size:18px;}
+.brand-sub{font-size:11px;}
+.eyebrow{font-size:12px;padding:8px 14px;}
+.hero-title{font-size:64px;line-height:1.03;}
+.hero-sub{font-size:17px;line-height:1.75;max-width:590px;}
+.hero-stat b{font-size:26px;}
+.hero-stat span{font-size:12px;}
+.feature-card h3{font-size:16px;}
+.feature-card p{font-size:13px;}
+.nav-label{font-size:11px;}
+.nav-item{font-size:14px;padding:11px 12px;}
+.nav-badge{font-size:10px;}
+.footer-name{font-size:13px;}.footer-role{font-size:11px;}
+.crumb{font-size:12.5px;}
+.topbar-left h1{font-size:27px;}.topbar-left .sub{font-size:14px;}
+.btn{font-size:14px;padding:11px 18px;}
+.btn-sm{font-size:13px;padding:8px 13px;}
+.card-title{font-size:17px;}.card-title .sub{font-size:12px;}
+.stat-label{font-size:12px;}.stat-value{font-size:31px;}.stat-delta{font-size:12px;}
+.cand-name{font-size:14px;}.cand-role{font-size:12px;}.score-pill{font-size:12.5px;}
+.status-pill{font-size:11px;}
+.empty-state h3{font-size:18px;}.empty-state p{font-size:13.5px;}
+.form-row label{font-size:13px;}.form-row .hint{font-size:11.5px;}
+.form-row input,.form-row select,.form-row textarea{font-size:14px;padding:12px 14px;}
+.form-row textarea{font-size:13px;}
+.step-label{font-size:13.5px;}.step-num{font-size:12px;}
+.loading-row{font-size:13.5px;}
+.claim-chip,.skill-chip{font-size:12.5px;padding:6px 13px;}
+.op-name{font-size:13.5px;}.op-conf{font-size:10.5px;}.op-verdict{font-size:13px;}.op-quote{font-size:12.5px;}.op-quote .qn{font-size:11px;}.op-concerns li{font-size:12px;}
+.dt-name{font-size:13px;}.dt-text{font-size:13.5px;}.dt-revised{font-size:11px;}
+.disagree-box .db-label{font-size:12px;}.disagree-box li{font-size:13px;}
+.verdict-rec{font-size:32px;}.verdict-conf{font-size:13px;}.verdict-reasoning{font-size:15px;}
+.vc-box .vc-label{font-size:11px;}.vc-box li{font-size:13px;}
+.tab{font-size:13.5px;padding:9px 17px;}
+
+/* More dimensional SaaS surfaces */
+.card,.opinion-card,.folder-node,.sidebar-footer,.tabs,.step,.feature-card,.stat-card{
+  backdrop-filter:blur(14px);
+  -webkit-backdrop-filter:blur(14px);
+}
+.card{
+  border-color:rgba(71,157,112,.20);
+  box-shadow:var(--shadow-1),0 0 0 1px rgba(57,217,138,.025);
+  overflow:hidden;
+  transition:transform .35s var(--ease),border-color .35s var(--ease),box-shadow .35s var(--ease);
+}
+.card:hover{
+  transform:translateY(-2px);
+  border-color:rgba(57,217,138,.28);
+  box-shadow:var(--shadow-2),0 0 32px rgba(28,180,106,.055);
+}
+.card::after{
+  content:"";position:absolute;inset:-1px;pointer-events:none;border-radius:inherit;
+  background:linear-gradient(120deg,rgba(119,255,183,.08),transparent 25%,transparent 70%,rgba(57,217,138,.035));
+  opacity:.6;
+}
+.stat-card{position:relative;overflow:hidden;}
+.stat-card::after{content:"";position:absolute;width:90px;height:90px;right:-30px;top:-35px;border-radius:50%;background:rgba(57,217,138,.07);filter:blur(18px);}
+
+.btn{transition:transform .25s var(--ease),box-shadow .25s var(--ease),border-color .25s,var(--ease),background .25s;}
+.btn:hover{transform:translateY(-2px);box-shadow:0 12px 28px rgba(0,0,0,.28);}
+.btn-primary{box-shadow:0 4px 12px rgba(0,0,0,.35),0 12px 30px rgba(21,154,91,.25),inset 0 1px 0 rgba(255,255,255,.45),inset 0 -7px 12px rgba(0,0,0,.20);}
+.btn-primary:hover{box-shadow:0 7px 18px rgba(0,0,0,.4),0 18px 38px rgba(21,154,91,.32),inset 0 1px 0 rgba(255,255,255,.5),inset 0 -7px 12px rgba(0,0,0,.18);}
+
+.nav-item{transition:transform .22s var(--ease),background .22s,border-color .22s,color .22s;}
+.nav-item:hover{transform:translateX(3px);background:rgba(30,66,48,.42);}
+.nav-item.active{box-shadow:0 8px 20px rgba(0,0,0,.22),inset 3px 0 0 var(--brass);}
+
+.cand-row{transition:transform .28s var(--ease),background .28s,box-shadow .28s;}
+.cand-row:hover{box-shadow:inset 3px 0 0 rgba(57,217,138,.55);}
+.opinion-card{transition:transform .35s var(--ease),border-color .35s,box-shadow .35s;}
+.opinion-card:hover{transform:translateY(-4px);border-color:rgba(57,217,138,.24);box-shadow:0 18px 38px rgba(0,0,0,.3);}
+
+/* Landing motion */
+.land-nav{animation:navDrop .7s var(--ease) both;}
+.land-hero>div:first-child{animation:heroIn .8s .08s var(--ease) both;}
+.hero-visual{animation:heroVisual .9s .18s var(--ease) both;}
+.feature-strip{animation:heroIn .8s .28s var(--ease) both;}
+@keyframes navDrop{from{opacity:0;transform:translateY(-12px)}to{opacity:1;transform:none}}
+@keyframes heroIn{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
+@keyframes heroVisual{from{opacity:0;transform:translateY(25px) scale(.96)}to{opacity:1;transform:none}}
+
+.tribunal-ring{border-color:rgba(57,217,138,.22);box-shadow:0 0 50px rgba(57,217,138,.035);animation:ringPulse 5s ease-in-out infinite;}
+@keyframes ringPulse{0%,100%{transform:scale(1);opacity:.75}50%{transform:scale(1.025);opacity:1}}
+.folder-node{animation:floatNode 5s ease-in-out infinite;}
+.folder-node:nth-of-type(3){animation-delay:-1.2s}.folder-node:nth-of-type(4){animation-delay:-2.2s}.folder-node:nth-of-type(5){animation-delay:-3.2s}
+@keyframes floatNode{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+.gavel-center{animation:centerGlow 3.5s ease-in-out infinite;}
+@keyframes centerGlow{0%,100%{box-shadow:0 4px 10px rgba(0,0,0,.4),0 20px 44px rgba(21,154,91,.22),inset 0 2px 0 rgba(255,255,255,.5),inset 0 -14px 22px rgba(0,0,0,.32)}50%{box-shadow:0 4px 12px rgba(0,0,0,.45),0 24px 58px rgba(21,154,91,.38),0 0 25px rgba(57,217,138,.08),inset 0 2px 0 rgba(255,255,255,.55),inset 0 -14px 22px rgba(0,0,0,.28)}}
+
+/* Ambient shimmer on important controls */
+.btn-primary::before{content:"";position:absolute;inset:0;border-radius:inherit;transform:translateX(-120%);background:linear-gradient(110deg,transparent 35%,rgba(255,255,255,.28),transparent 65%);animation:buttonShine 5s ease-in-out infinite;pointer-events:none;}
+.btn-primary{position:relative;overflow:hidden;}
+@keyframes buttonShine{0%,65%,100%{transform:translateX(-120%)}78%{transform:translateX(120%)}}
+
+/* Pipeline stage transitions */
+.subview.active{animation:pageEnter .42s var(--ease) both;}
+@keyframes pageEnter{from{opacity:0;transform:translateY(10px) scale(.995)}to{opacity:1;transform:none}}
+.pipeline-card{transition:opacity .35s,transform .35s var(--ease),border-color .35s;}
+.pipeline-card:not(.pending){animation:cardReveal .5s var(--ease) both;}
+@keyframes cardReveal{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+
+/* Verdict gets a subtle premium aura */
+.verdict-card{overflow:hidden;}
+.verdict-card::after{content:"";position:absolute;width:360px;height:180px;left:50%;top:-90px;transform:translateX(-50%);background:rgba(57,217,138,.08);filter:blur(55px);pointer-events:none;}
+.verdict-seal{animation:stampIn .65s var(--ease),sealBreath 4s 1s ease-in-out infinite;}
+@keyframes sealBreath{0%,100%{filter:drop-shadow(0 0 0 rgba(57,217,138,0))}50%{filter:drop-shadow(0 0 18px rgba(57,217,138,.16))}}
+
+/* Slightly more spacious desktop app */
+.main{padding:32px 40px 80px;}
+.card{padding:22px;}
+.stat-card{padding:19px 20px;}
+.opinion-card{padding:18px;}
+
+@media(max-width:900px){
+  .hero-title{font-size:48px;}
+  .hero-sub{font-size:15px;}
+  .main{padding:24px 20px 60px;}
+}
+@media(max-width:600px){
+  .land-nav{padding:18px 20px;}.land-links{display:none;}
+  .land-hero{padding:48px 20px;gap:38px;}
+  .hero-title{font-size:40px;}
+  .hero-sub{font-size:14px;}
+  .feature-strip{padding:30px 20px 55px;grid-template-columns:1fr;}
+  .stat-row{grid-template-columns:1fr 1fr;}
+}
+
+/* ============ landing: how-it-works / faq ============ */
+.section-head{text-align:center;max-width:600px;margin:0 auto 44px;}
+.section-head .eyebrow{margin-bottom:16px;}
+.section-title{font-family:'Fraunces',serif;font-weight:600;font-size:32px;letter-spacing:-.01em;margin:0 0 12px;}
+.section-sub{font-size:14.5px;color:var(--text-dim);line-height:1.7;margin:0;}
+
+.how-section{padding:78px 48px;max-width:1320px;margin:0 auto;width:100%;border-top:1px solid var(--border-soft);}
+.how-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:0;position:relative;}
+.how-node{position:relative;padding:0 22px;}
+.how-node:first-child{padding-left:0;}
+.how-node:last-child{padding-right:0;}
+.how-node:not(:last-child)::after{
+  content:"";position:absolute;top:22px;right:-2px;width:26px;height:1px;
+  background:linear-gradient(90deg,var(--border),transparent);
+}
+.how-num{width:44px;height:44px;border-radius:12px;background:linear-gradient(180deg,var(--surface-2),var(--surface));border:1px solid var(--border-soft);display:flex;align-items:center;justify-content:center;margin-bottom:18px;font-family:'JetBrains Mono',monospace;font-size:13px;font-weight:700;color:var(--brass);box-shadow:var(--shadow-1);}
+.how-node h3{font-family:'Fraunces',serif;font-size:16px;font-weight:600;margin:0 0 8px;}
+.how-node p{font-size:12.5px;color:var(--text-faint);line-height:1.65;margin:0;}
+@media(max-width:900px){
+  .how-grid{grid-template-columns:1fr;gap:28px;}
+  .how-node{padding:0 !important;}
+  .how-node:not(:last-child)::after{display:none;}
+}
+
+.faq-section{padding:0 48px 90px;max-width:800px;margin:0 auto;width:100%;}
+.faq-item{border-bottom:1px solid var(--border-soft);padding:20px 2px;}
+.faq-item summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:16px;font-size:14.5px;font-weight:500;color:var(--text);}
+.faq-item summary::-webkit-details-marker{display:none;}
+.faq-icon{width:22px;height:22px;border-radius:50%;background:var(--surface-2);border:1px solid var(--border-soft);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:14px;color:var(--text-faint);transition:transform .25s var(--ease),color .2s;}
+.faq-item[open] .faq-icon{transform:rotate(45deg);color:var(--brass);}
+.faq-answer{font-size:13.5px;color:var(--text-dim);line-height:1.7;margin:14px 0 0;max-width:640px;}
+
+/* ============ footer info modal ============ */
+.modal-overlay{position:fixed;inset:0;background:rgba(2,8,5,0.72);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);z-index:1000;display:none;align-items:center;justify-content:center;padding:24px;}
+.modal-overlay.active{display:flex;}
+.modal-box{background:linear-gradient(180deg,var(--surface-2),var(--surface));border:1px solid var(--border-soft);border-radius:var(--radius-lg);box-shadow:var(--shadow-2);max-width:540px;width:100%;max-height:80vh;overflow-y:auto;padding:30px;position:relative;animation:modalIn .22s var(--ease);}
+@keyframes modalIn{from{opacity:0;transform:translateY(14px) scale(.98)}to{opacity:1;transform:none}}
+.modal-close{position:absolute;top:18px;right:18px;width:30px;height:30px;border-radius:50%;background:var(--surface-2);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--text-dim);font-size:15px;line-height:1;transition:color .15s,border-color .15s;}
+.modal-close:hover{color:var(--brass-high);border-color:rgba(53,211,153,.35);}
+.modal-title{font-family:'Fraunces',serif;font-weight:600;font-size:21px;margin:0 0 6px;padding-right:34px;}
+.modal-sub{font-size:11px;color:var(--text-faint);margin:0 0 20px;font-family:'JetBrains Mono',monospace;letter-spacing:.02em;text-transform:uppercase;}
+.modal-body{font-size:13.5px;color:var(--text-dim);line-height:1.75;}
+.modal-body h4{font-size:11.5px;color:var(--text);margin:20px 0 8px;font-family:'JetBrains Mono',monospace;text-transform:uppercase;letter-spacing:.04em;}
+.modal-body h4:first-child{margin-top:0;}
+.modal-body p{margin:0 0 10px;}
+.modal-body .mail-link{color:var(--brass-high);}
+.modal-note{margin-top:22px;padding:12px 14px;background:var(--brass-soft);border:1px solid rgba(53,211,153,0.22);border-radius:var(--radius-md);font-size:11.5px;color:var(--text-dim);line-height:1.6;}
+.contact-row{display:flex;align-items:center;gap:11px;padding:11px 13px;background:var(--surface);border:1px solid var(--border-soft);border-radius:var(--radius-md);margin-bottom:10px;font-size:13px;}
+.contact-row svg{width:16px;height:16px;color:var(--brass);flex-shrink:0;}
+@media(max-width:560px){.modal-box{padding:24px 20px;}}
+
+/* ============ chambers transition ============ */
+.view-transition{position:fixed;inset:0;z-index:2000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;pointer-events:none;opacity:0;background:radial-gradient(ellipse 900px 700px at 50% 50%, rgba(5,8,6,0.97), rgba(3,6,4,0.995));}
+.view-transition.active{opacity:1;animation:vtFade .6s var(--ease);}
+.vt-seal{width:60px;height:60px;border-radius:50%;background:var(--metal);display:flex;align-items:center;justify-content:center;box-shadow:var(--metal-shadow);opacity:0;}
+.view-transition.active .vt-seal{animation:vtSealPop .6s var(--ease) both;}
+.vt-seal svg{width:26px;height:26px;color:#031B12;}
+.vt-label{font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.1em;color:var(--text-faint);text-transform:uppercase;min-height:14px;opacity:0;}
+.view-transition.active .vt-label{animation:vtLabelFade .6s var(--ease) both;}
+@keyframes vtFade{0%{opacity:0}20%{opacity:1}80%{opacity:1}100%{opacity:0}}
+@keyframes vtSealPop{0%{transform:scale(.35) rotate(-8deg);opacity:0}35%{transform:scale(1.1) rotate(2deg);opacity:1}65%{transform:scale(1) rotate(0deg);opacity:1}100%{transform:scale(1.12) rotate(0deg);opacity:0}}
+@keyframes vtLabelFade{0%{opacity:0}30%{opacity:1}75%{opacity:1}100%{opacity:0}}
+</style>
+</head>
+<body>
+
+<div id="toast-stack" role="status" aria-live="polite"></div>
+
+<!-- ============================================================ -->
+<!-- LANDING                                                        -->
+<!-- ============================================================ -->
+<section id="view-landing" class="active">
+  <div class="land-shell">
+    <nav class="land-nav">
+      <div class="brand" onclick="goHome()">
+        <div class="seal-mark"><svg viewBox="0 0 24 24" fill="currentColor" stroke="none" aria-hidden="true"><path d="M12 2 3 6v6c0 5 4 9 9 10 5-1 9-5 9-10V6l-9-4z"/></svg></div>
+        <div>
+          <div class="brand-name">HireSense</div>
+          <div class="brand-sub">The Panel</div>
+        </div>
+      </div>
+      <div class="land-links">
+        <a href="#how-section" onclick="document.getElementById('how-section').scrollIntoView({behavior:'smooth'});event.preventDefault();">Method</a>
+        <a href="#faq-section" onclick="document.getElementById('faq-section').scrollIntoView({behavior:'smooth'});event.preventDefault();">The Panel</a>
+        <a href="#" onclick="event.preventDefault()">Pricing</a>
+      </div>
+      <div style="display:flex;gap:10px;">
+        <button class="btn btn-ghost" onclick="openSignIn()">Sign in</button>
+        <button class="btn btn-primary" onclick="enterApp('dashboard')">Open the Chambers →</button>
+      </div>
+    </nav>
+
+    <div class="land-hero">
+      <div>
+        <div class="eyebrow"><span class="pulse"></span> 4 sealed opinions · 1 deliberation · 0 averages</div>
+        <h1 class="hero-title">Four reviewers.<br>One <em>deliberated verdict.</em></h1>
+        <p class="hero-sub">HireSense reads a resume and interview transcript once, then sends it to four independent reviewers — Technical, HR &amp; Culture, Hiring Manager, and Skeptic. Each forms an opinion in a sealed room, backed by real evidence. Then they deliberate out loud, and a chair reasons to a final verdict — never a simple average.</p>
+        <div class="hero-actions">
+          <button class="btn btn-primary" onclick="enterApp('newcase')">Convene a panel →</button>
+          <button class="btn btn-ghost" onclick="enterApp('candidates')">View sample cases</button>
+        </div>
+        <div class="hero-stats" id="landing-stats">
+          <div class="hero-stat"><b>—</b><span>Cases reviewed</span></div>
+          <div class="hero-stat"><b>4</b><span>Independent reviewers</span></div>
+          <div class="hero-stat"><b>—</b><span>Avg. decision confidence</span></div>
+        </div>
+      </div>
+
+      <div class="hero-visual">
+        <div class="tribunal">
+          <div class="tribunal-ring"></div>
+          <div class="gavel-center"><b>78</b><span>Verdict</span></div>
+          <div class="folder-node" style="top:0;left:50%;transform:translate(-50%,0);">
+            <div class="fn-top"><div class="fn-icon" style="background:var(--tech-soft);color:var(--tech);"><svg class="icon" viewBox="0 0 24 24" style="width:14px;height:14px;"><rect x="7" y="7" width="10" height="10" rx="1.5"/><path d="M9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3"/></svg></div><div class="fn-title">Technical</div></div>
+            <div class="fn-score" style="color:var(--tech)">86</div><div class="fn-tag">Sealed opinion</div>
+          </div>
+          <div class="folder-node" style="top:40%;right:-8%;">
+            <div class="fn-top"><div class="fn-icon" style="background:var(--hm-soft);color:var(--hm);"><svg class="icon" viewBox="0 0 24 24" style="width:14px;height:14px;"><circle cx="12" cy="12" r="3.2"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/></svg></div><div class="fn-title">Hiring Mgr</div></div>
+            <div class="fn-score" style="color:var(--hm)">77</div><div class="fn-tag">Sealed opinion</div>
+          </div>
+          <div class="folder-node" style="bottom:0;left:50%;transform:translate(-50%,0);">
+            <div class="fn-top"><div class="fn-icon" style="background:var(--sk-soft);color:var(--sk);"><svg class="icon" viewBox="0 0 24 24" style="width:14px;height:14px;"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M20 20l-4.8-4.8"/></svg></div><div class="fn-title">Skeptic</div></div>
+            <div class="fn-score" style="color:var(--sk)">65</div><div class="fn-tag">Sealed opinion</div>
+          </div>
+          <div class="folder-node" style="top:40%;left:-8%;">
+            <div class="fn-top"><div class="fn-icon" style="background:var(--hr-soft);color:var(--hr);"><svg class="icon" viewBox="0 0 24 24" style="width:14px;height:14px;"><path d="M12 20.5s-7.2-4.5-9.4-9C1.2 8 2.7 4.4 6.3 4.4c2 0 3.6 1.2 5.7 3.5 2.1-2.3 3.7-3.5 5.7-3.5 3.6 0 5.1 3.6 3.7 7.1-2.2 4.5-9.4 9-9.4 9z"/></svg></div><div class="fn-title">HR &amp; Culture</div></div>
+            <div class="fn-score" style="color:var(--hr)">73</div><div class="fn-tag">Sealed opinion</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="feature-strip">
+      <div class="feature-card"><div class="fi" style="background:var(--tech-soft);color:var(--tech);"><svg class="icon" viewBox="0 0 24 24"><path d="M12 2 3 6v6c0 5 4 9 9 10 5-1 9-5 9-10V6l-9-4z"/></svg></div><h3>Independent by design</h3><p>Each reviewer calls the model in isolation. No one sees another's opinion until deliberation opens.</p></div>
+      <div class="feature-card"><div class="fi" style="background:var(--hr-soft);color:var(--hr);"><svg class="icon" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg></div><h3>Evidence, not vibes</h3><p>Every score is anchored to a real quote pulled from the resume or transcript — never a bare number.</p></div>
+      <div class="feature-card"><div class="fi" style="background:var(--hm-soft);color:var(--hm);"><svg class="icon" viewBox="0 0 24 24"><path d="M8 12h8M12 8v8"/><circle cx="12" cy="12" r="9"/></svg></div><h3>Deliberation, not averaging</h3><p>Reviewers respond to each other by name, revise scores live, and a chair weighs it all to one verdict.</p></div>
+      <div class="feature-card"><div class="fi" style="background:var(--sk-soft);color:var(--sk);"><svg class="icon" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div><h3>A verdict you can defend</h3><p>Final reports show strengths, concerns, confidence, and anything the panel never fully agreed on.</p></div>
+    </div>
+
+    <div class="how-section" id="how-section">
+      <div class="section-head">
+        <div class="eyebrow" style="justify-content:center;"><span class="pulse"></span> The process</div>
+        <h2 class="section-title">How a verdict gets made</h2>
+        <p class="section-sub">Four stages, run in order, with nothing skipped and nothing averaged away.</p>
+      </div>
+      <div class="how-grid">
+        <div class="how-node">
+          <div class="how-num">01</div>
+          <h3>Submit the file</h3>
+          <p>Drop in a resume and interview transcript. HireSense extracts a clean, structured profile — skills, claims, years of experience — before any opinion is formed.</p>
+        </div>
+        <div class="how-node">
+          <div class="how-num">02</div>
+          <h3>Four sealed reviews</h3>
+          <p>Technical, HR &amp; Culture, Hiring Manager, and Skeptic each score the same evidence independently. No reviewer sees another's opinion at this stage.</p>
+        </div>
+        <div class="how-node">
+          <div class="how-num">03</div>
+          <h3>Live deliberation</h3>
+          <p>The four opinions are opened together. Reviewers respond to each other by name, push back, or revise their score — on the record.</p>
+        </div>
+        <div class="how-node">
+          <div class="how-num">04</div>
+          <h3>A reasoned verdict</h3>
+          <p>The chair weighs evidence, confidence, and what shifted in deliberation to reach one recommendation — never a simple average of the four.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="faq-section" id="faq-section">
+      <div class="section-head">
+        <div class="eyebrow" style="justify-content:center;"><span class="pulse"></span> Questions</div>
+        <h2 class="section-title">Before you convene a panel</h2>
+      </div>
+      <details class="faq-item" open>
+        <summary>Why not just average the four scores?<span class="faq-icon">+</span></summary>
+        <p class="faq-answer">Averaging hides disagreement. If the Skeptic flags a contradiction the other three missed, an average buries it in the middle instead of forcing the panel to resolve it. HireSense reports what was unresolved instead of smoothing it over.</p>
+      </details>
+      <details class="faq-item">
+        <summary>Do the reviewers ever see each other's opinions?<span class="faq-icon">+</span></summary>
+        <p class="faq-answer">Not until deliberation opens. Each of the four calls runs independently against the same resume and transcript, so no reviewer can anchor on another's score.</p>
+      </details>
+      <details class="faq-item">
+        <summary>What exactly is a "sealed opinion"?<span class="faq-icon">+</span></summary>
+        <p class="faq-answer">An opinion formed with zero visibility into what any other reviewer thinks — only the candidate's resume, transcript, and the extracted profile.</p>
+      </details>
+      <details class="faq-item">
+        <summary>Is this meant to replace human judgment?<span class="faq-icon">+</span></summary>
+        <p class="faq-answer">No. HireSense produces a structured, evidence-backed starting point for a hiring decision. The final call — and the follow-up conversation with the candidate — is still yours.</p>
+      </details>
+      <details class="faq-item">
+        <summary>What happens when reviewers can't agree?<span class="faq-icon">+</span></summary>
+        <p class="faq-answer">Unresolved disagreement is stated explicitly in the final verdict rather than smoothed over, so you know exactly where the panel is uncertain.</p>
+      </details>
+    </div>
+
+    <footer class="land-footer">
+      <div class="footer-top">
+        <div class="brand" style="cursor:default;">
+          <div class="seal-mark" style="width:28px;height:28px;"><svg viewBox="0 0 24 24" fill="currentColor" stroke="none" style="width:13px;height:13px;" aria-hidden="true"><path d="M12 2 3 6v6c0 5 4 9 9 10 5-1 9-5 9-10V6l-9-4z"/></svg></div>
+          <div><div class="brand-name" style="font-size:15px;">HireSense</div><div class="brand-sub">The Panel</div></div>
+        </div>
+        <div class="social-row">
+          <a class="social-icon" href="#" onclick="event.preventDefault()" aria-label="HireSense on GitHub"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 19c-4.3 1.4-4.3-2.5-6-3m12 5v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.2 4.2 0 0 0-.1-3.2s-1.1-.3-3.5 1.3a12.3 12.3 0 0 0-6.2 0C6.5 2.8 5.4 3.1 5.4 3.1a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 4 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21"/></svg></a>
+          <a class="social-icon" href="#" onclick="event.preventDefault()" aria-label="HireSense on LinkedIn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M8 10.5v6M8 7.8v.01M12.5 16.5v-3.5c0-1.4.9-2.5 2.3-2.5s2.2 1 2.2 2.5v3.5"/></svg></a>
+          <a class="social-icon" href="#" onclick="event.preventDefault()" aria-label="HireSense on X"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4l16 16M20 4 4 20"/></svg></a>
+          <a class="social-icon" href="#" onclick="event.preventDefault()" aria-label="HireSense on YouTube"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="5.5" width="19" height="13" rx="3.5"/><path d="M10.5 9.5l5 2.5-5 2.5z" fill="currentColor" stroke="none"/></svg></a>
+        </div>
+      </div>
+      <div class="footer-grid">
+        <div class="footer-col">
+          <h4>Product</h4>
+          <a href="#" onclick="event.preventDefault();enterApp('newcase')">Convene a panel</a>
+          <a href="#" onclick="event.preventDefault();enterApp('candidates')">Sample cases</a>
+          <a href="#" onclick="event.preventDefault();enterApp('dashboard')">Dashboard</a>
+          <a href="#" onclick="event.preventDefault();enterApp('reports')">Reports</a>
+          <a href="#" onclick="event.preventDefault();enterApp('settings')">Settings</a>
+        </div>
+        <div class="footer-col">
+          <h4>The Panel</h4>
+          <a href="#" onclick="event.preventDefault();enterApp('agents','tech')">Technical</a>
+          <a href="#" onclick="event.preventDefault();enterApp('agents','hr')">HR &amp; Culture</a>
+          <a href="#" onclick="event.preventDefault();enterApp('agents','hm')">Hiring Manager</a>
+          <a href="#" onclick="event.preventDefault();enterApp('agents','sk')">Skeptic</a>
+        </div>
+        <div class="footer-col">
+          <h4>Resources</h4>
+          <a href="#how-section" onclick="document.getElementById('how-section').scrollIntoView({behavior:'smooth'});event.preventDefault();">How the debate works</a>
+          <a href="#faq-section" onclick="document.getElementById('faq-section').scrollIntoView({behavior:'smooth'});event.preventDefault();">Why not average scores</a>
+          <a href="#how-section" onclick="document.getElementById('how-section').scrollIntoView({behavior:'smooth'});event.preventDefault();">Reading a verdict</a>
+          <a href="#faq-section" onclick="document.getElementById('faq-section').scrollIntoView({behavior:'smooth'});event.preventDefault();">FAQ</a>
+        </div>
+        <div class="footer-col">
+          <h4>Company</h4>
+          <a href="#" onclick="event.preventDefault();openFooterModal('about')">About</a>
+          <a href="#" onclick="event.preventDefault();openFooterModal('privacy')">Privacy policy</a>
+          <a href="#" onclick="event.preventDefault();openFooterModal('terms')">Terms of service</a>
+          <a href="#" onclick="event.preventDefault();openFooterModal('contact')">Contact</a>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <div class="footer-copy">© 2026 HireSense — Multi Agent AI Interview Panel</div>
+        <div class="footer-copy">Four independent reviewers, one out-loud deliberation, one reasoned verdict.</div>
+      </div>
+    </footer>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<!-- FOOTER INFO MODAL (About / Privacy / Terms / Contact)          -->
+<!-- ============================================================ -->
+<div class="modal-overlay" id="footer-modal" onclick="if(event.target===this)closeFooterModal()">
+  <div class="modal-box">
+    <div class="modal-close" onclick="closeFooterModal()" aria-label="Close">✕</div>
+    <h3 class="modal-title" id="fm-title"></h3>
+    <div class="modal-sub" id="fm-sub"></div>
+    <div class="modal-body" id="fm-body"></div>
+  </div>
+</div>
+
+<!-- ============================================================ -->
+<!-- SIGN IN MODAL                                                  -->
+<!-- ============================================================ -->
+<div class="modal-overlay" id="signin-modal" onclick="if(event.target===this)closeSignIn()">
+  <div class="modal-box" style="max-width:430px;">
+    <div class="modal-close" onclick="closeSignIn()" aria-label="Close">✕</div>
+    <h3 class="modal-title">Sign in to HireSense</h3>
+    <div class="modal-sub">Enter your workspace credentials</div>
+    <form onsubmit="submitSignIn(event)">
+      <div class="form-row" style="display:block;margin-bottom:14px;">
+        <label for="signin-email" style="display:block;margin-bottom:7px;">Email</label>
+        <input id="signin-email" type="email" autocomplete="email" placeholder="you@example.com" required style="width:100%;">
+      </div>
+      <div class="form-row" style="display:block;margin-bottom:20px;">
+        <label for="signin-password" style="display:block;margin-bottom:7px;">Password</label>
+        <input id="signin-password" type="password" autocomplete="current-password" placeholder="Password" required style="width:100%;">
+      </div>
+      <button class="btn btn-primary" type="submit" style="width:100%;justify-content:center;">Enter</button>
+    </form>
+  </div>
+</div>
+
+<!-- ============================================================ -->
+<!-- CHAMBERS TRANSITION (landing <-> app)                          -->
+<!-- ============================================================ -->
+<div class="view-transition" id="view-transition">
+  <div class="vt-seal"><svg viewBox="0 0 24 24" fill="currentColor" stroke="none" aria-hidden="true"><path d="M12 2 3 6v6c0 5 4 9 9 10 5-1 9-5 9-10V6l-9-4z"/></svg></div>
+  <div class="vt-label" id="vt-label"></div>
+</div>
+
+<!-- ============================================================ -->
+<!-- APP SHELL                                                      -->
+<!-- ============================================================ -->
+<section id="view-app">
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand-row" onclick="goHome()">
+        <div class="seal-mark" style="width:30px;height:30px;"><svg viewBox="0 0 24 24" fill="currentColor" stroke="none" style="width:14px;height:14px;" aria-hidden="true"><path d="M12 2 3 6v6c0 5 4 9 9 10 5-1 9-5 9-10V6l-9-4z"/></svg></div>
+        <div><div class="brand-name" style="font-size:15px;">HireSense</div><div class="brand-sub">The Panel</div></div>
+      </div>
+      <div class="nav-group">
+        <div class="nav-label">Overview</div>
+        <div class="nav-item" data-nav="dashboard" onclick="navigate('dashboard')"><svg class="icon" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>Dashboard</div>
+      </div>
+      <div class="nav-group">
+        <div class="nav-label">Cases</div>
+        <div class="nav-item" data-nav="newcase" onclick="navigate('newcase')"><svg class="icon" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>New case</div>
+        <div class="nav-item" data-nav="candidates" onclick="navigate('candidates')"><svg class="icon" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M2.5 20c0-3.5 3-6 6.5-6s6.5 2.5 6.5 6"/><circle cx="17.5" cy="8.5" r="2.4"/><path d="M15.5 14.2c2.7.3 4.7 2.3 5 5.3"/></svg>Candidates</div>
+      </div>
+      <div class="nav-group">
+        <div class="nav-label">Panel</div>
+        <div class="nav-item" data-nav="agents" data-agent="tech" onclick="navigate('agents','tech')"><svg class="icon" viewBox="0 0 24 24"><rect x="7" y="7" width="10" height="10" rx="1.5"/><path d="M9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3"/></svg>Technical</div>
+        <div class="nav-item" data-nav="agents" data-agent="hr" onclick="navigate('agents','hr')"><svg class="icon" viewBox="0 0 24 24"><path d="M12 20.5s-7.2-4.5-9.4-9C1.2 8 2.7 4.4 6.3 4.4c2 0 3.6 1.2 5.7 3.5 2.1-2.3 3.7-3.5 5.7-3.5 3.6 0 5.1 3.6 3.7 7.1-2.2 4.5-9.4 9-9.4 9z"/></svg>HR &amp; Culture</div>
+        <div class="nav-item" data-nav="agents" data-agent="hm" onclick="navigate('agents','hm')"><svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/></svg>Hiring Manager</div>
+        <div class="nav-item" data-nav="agents" data-agent="sk" onclick="navigate('agents','sk')"><svg class="icon" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M20 20l-4.8-4.8"/></svg>Skeptic</div>
+      </div>
+      <div class="nav-group">
+        <div class="nav-label">Records</div>
+        <div class="nav-item" data-nav="reports" onclick="navigate('reports')"><svg class="icon" viewBox="0 0 24 24"><path d="M6 2h9l5 5v15H6z"/><path d="M15 2v5h5"/><path d="M9 13h6M9 17h6"/></svg>Reports</div>
+        <div class="nav-item" data-nav="settings" onclick="navigate('settings')"><svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1 1.55V21a2 2 0 0 1-4 0v-.09A1.7 1.7 0 0 0 9 19.4a1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.55-1H3a2 2 0 0 1 0-4h.09A1.7 1.7 0 0 0 4.6 9a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 9 4.6a1.7 1.7 0 0 0 1-1.55V3a2 2 0 0 1 4 0v.09a1.7 1.7 0 0 0 1 1.55 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.7 1.7 0 0 0 19.4 9a1.7 1.7 0 0 0 1.55 1H21a2 2 0 0 1 0 4h-.09a1.7 1.7 0 0 0-1.51 1z"/></svg>Settings</div>
+      </div>
+      <div class="sidebar-footer">
+        <div class="avatar-sm">MR</div>
+        <div><div class="footer-name">Morgan Reyes</div><div class="footer-role">Panel Chair</div></div>
+      </div>
+    </aside>
+
+    <main class="main" id="main-root">
+      <!-- rendered by JS -->
+    </main>
+  </div>
+</section>
+
+<script>
+
+/* ============================================================
+   PURE PIPELINE UTILITIES
+   ============================================================
+   Kept in sync with pipeline.js so the browser can run as a single static
+   document while Node/Jest can test the same logic independently.
+============================================================ */
+/**
+ * HireSense panel pipeline utilities.
+ *
+ * This module contains the pure functions used to:
+ *   1. Parse model output.
+ *   2. Sanitize values before they reach the DOM.
+ *   3. Normalize partially valid model responses.
+ *   4. Build prompts for each panel stage.
+ *
+ * The file is intentionally framework-free so it can run in both the browser
+ * and Node/Jest. The browser build also contains an inline copy of these
+ * utilities to keep the single-page experience resilient to static hosting.
+ */
+
+const CONFIDENCE_LEVELS = ['low', 'medium', 'high'];
+const RECOMMENDATIONS = ['Strong Hire', 'Hire', 'Lean Hire', 'No Hire', 'Strong No Hire'];
+const MAX_SCORE = 100;
+
+/**
+ * Clamp a numeric value to the panel's score range.
+ * @param {*} value Value to convert and clamp.
+ * @param {number} fallback Value returned when conversion fails.
+ * @returns {number}
+ */
+function clampScore(value, fallback = 0) {
+  const numericValue = Number(value);
+
+  if (!Number.isFinite(numericValue)) {
+    return fallback;
+  }
+
+  return Math.max(0, Math.min(MAX_SCORE, Math.round(numericValue)));
+}
+
+/**
+ * Normalize one of the supported confidence levels.
+ * @param {*} value Raw confidence value.
+ * @param {string} fallback Fallback confidence level.
+ * @returns {string}
+ */
+function normalizeConfidence(value, fallback = 'medium') {
+  const normalized = String(value ?? '').trim().toLowerCase();
+  return CONFIDENCE_LEVELS.includes(normalized) ? normalized : fallback;
+}
+
+/**
+ * Extract and parse a JSON object from model output.
+ *
+ * Models occasionally add markdown fences or a short sentence around JSON.
+ * We remove those harmless wrappers while still allowing JSON.parse() to
+ * reject genuinely malformed JSON instead of silently accepting bad data.
+ *
+ * @param {string} text Raw model response.
+ * @returns {object} Parsed JSON object.
+ * @throws {Error} If the response does not contain a JSON object.
+ */
+function parseJSON(text) {
+  if (typeof text !== 'string') {
+    throw new TypeError('Model response must be a string');
+  }
+
+  const cleaned = text
+    .replace(/```json/gi, '')
+    .replace(/```/g, '')
+    .trim();
+  const start = cleaned.indexOf('{');
+  const end = cleaned.lastIndexOf('}');
+
+  if (start === -1 || end === -1 || end < start) {
+    throw new Error('No JSON in model response');
+  }
+
+  return JSON.parse(cleaned.slice(start, end + 1));
+}
+
+/**
+ * Escape text before inserting it into an HTML string.
+ * @param {*} value Value to escape.
+ * @returns {string} HTML-safe text.
+ */
+function esc(value) {
+  const text = value == null ? '' : String(value);
+
+  return text.replace(/[&<>"']/g, character => ({
+    '&': '&amp;',
+    '<': '&lt;',
+    '>': '&gt;',
+    '"': '&quot;',
+    "'": '&#39;'
+  })[character]);
+}
+
+/**
+ * Normalize an individual reviewer response.
+ * @param {*} opinion Raw reviewer response.
+ * @returns {object} Safe reviewer response.
+ */
+function normalizeOpinion(opinion) {
+  const source = opinion && typeof opinion === 'object' ? opinion : {};
+
+  return {
+    score: clampScore(source.score),
+    verdict:
+      typeof source.verdict === 'string' && source.verdict.trim()
+        ? source.verdict.trim()
+        : 'No reviewer verdict was returned.',
+    quotes: Array.isArray(source.quotes)
+      ? source.quotes.filter(item => item && typeof item === 'object')
+      : [],
+    concerns: Array.isArray(source.concerns) ? source.concerns.filter(Boolean) : [],
+    confidence: normalizeConfidence(source.confidence)
+  };
+}
+
+/**
+ * Normalize the deliberation stage response.
+ * @param {*} debate Raw deliberation response.
+ * @returns {object} Safe deliberation response.
+ */
+function normalizeDebate(debate) {
+  const source = debate && typeof debate === 'object' ? debate : {};
+
+  const turns = Array.isArray(source.turns)
+    ? source.turns
+        .filter(turn => turn && typeof turn === 'object')
+        .map(turn => ({
+          persona: typeof turn.persona === 'string' ? turn.persona : 'tech',
+          text: typeof turn.text === 'string' ? turn.text : '',
+          revised_score:
+            turn.revised_score == null ? null : clampScore(turn.revised_score, null)
+        }))
+    : [];
+
+  return {
+    turns,
+    unresolved_disagreements: Array.isArray(source.unresolved_disagreements)
+      ? source.unresolved_disagreements.filter(Boolean)
+      : []
+  };
+}
+
+/**
+ * Normalize the final panel-chair response.
+ * @param {*} finalResponse Raw final response.
+ * @returns {object} Safe final verdict.
+ */
+function normalizeFinal(finalResponse) {
+  const source = finalResponse && typeof finalResponse === 'object' ? finalResponse : {};
+  const recommendation = RECOMMENDATIONS.includes(source.recommendation)
+    ? source.recommendation
+    : 'Lean Hire';
+
+  return {
+    recommendation,
+    confidence: normalizeConfidence(source.confidence),
+    final_score: clampScore(source.final_score, 50),
+    reasoning:
+      typeof source.reasoning === 'string' && source.reasoning.trim()
+        ? source.reasoning.trim()
+        : 'The panel weighed the available evidence and reviewer perspectives to reach this decision.',
+    strengths: Array.isArray(source.strengths) ? source.strengths.filter(Boolean) : [],
+    concerns: Array.isArray(source.concerns) ? source.concerns.filter(Boolean) : [],
+    unresolved_disagreements: Array.isArray(source.unresolved_disagreements)
+      ? source.unresolved_disagreements.filter(Boolean)
+      : []
+  };
+}
+
+/**
+ * Build the prompt for stage 1: structured candidate profile extraction.
+ * @param {string} resume Candidate resume text.
+ * @param {string} transcript Interview transcript text.
+ * @returns {string}
+ */
+function buildProfilePrompt(resume, transcript) {
+  return `You are a hiring-data extraction system. Read the resume and interview transcript below and extract a compact structured profile.
+Respond with ONLY valid JSON, no markdown fences, no preamble, matching exactly this schema:
+{"name":"string","target_role":"string","years_experience":"string","skills":["string ... max 8"],"claims":[{"text":"a specific claim, achievement or statement the candidate made","source":"resume"|"transcript"}]  (max 6)}
+
+RESUME:
+"""${resume}"""
+
+TRANSCRIPT:
+"""${transcript}"""
+
+Respond with ONLY the JSON object.`;
+}
+
+/**
+ * Build the prompt for stage 2: an independent reviewer assessment.
+ * @param {object} persona Reviewer persona.
+ * @param {object} profile Structured candidate profile.
+ * @param {string} resume Candidate resume text.
+ * @param {string} transcript Interview transcript text.
+ * @returns {string}
+ */
+function buildAgentPrompt(persona, profile, resume, transcript) {
+  return `You are the ${persona.name} reviewer on a hiring panel. Act as ${persona.brief}.
+You have NOT seen any other reviewer's opinion. Form your own independent judgment using only the evidence below.
+
+CANDIDATE PROFILE:
+${JSON.stringify(profile)}
+
+RESUME:
+"""${resume}"""
+
+TRANSCRIPT:
+"""${transcript}"""
+
+Respond with ONLY valid JSON, no markdown fences, matching exactly:
+{"score":<integer 0-100>,"verdict":"<one crisp sentence>","quotes":[{"text":"<a real quote or close paraphrase copied from the resume or transcript above>","note":"<why it matters, under 12 words>"}] (2-3 items),"concerns":["<short concern>"] (0-3 items),"confidence":"low"|"medium"|"high"}`;
+}
+
+/**
+ * Build the prompt for stage 3: direct reviewer-to-reviewer deliberation.
+ * @param {object} profile Structured candidate profile.
+ * @param {object} opinions Independent reviewer opinions.
+ * @returns {string}
+ */
+function buildDebatePrompt(profile, opinions) {
+  return `Four independent hiring reviewers each gave an opinion on a candidate WITHOUT seeing each other's opinions. Now run a short deliberation between them.
+
+CANDIDATE PROFILE:
+${JSON.stringify(profile)}
+
+INDEPENDENT OPINIONS:
+Technical: ${JSON.stringify(opinions.tech)}
+HR & Culture: ${JSON.stringify(opinions.hr)}
+Hiring Manager: ${JSON.stringify(opinions.hm)}
+Skeptic: ${JSON.stringify(opinions.sk)}
+
+Write a realistic deliberation of 5-7 turns where reviewers respond DIRECTLY to each other by name. At least one reviewer must explicitly agree, disagree, or revise their score BECAUSE of what another said. Do not just restate opinions side by side.
+
+Respond with ONLY valid JSON, no markdown fences:
+{"turns":[{"persona":"tech"|"hr"|"hm"|"sk","text":"<1-2 sentences, may name another persona>","revised_score":<integer or null>}] (5-7 items),"unresolved_disagreements":["<short description>"] (0-3 items)}`;
+}
+
+/**
+ * Build the prompt for stage 4: final panel-chair synthesis.
+ * @param {object} profile Structured candidate profile.
+ * @param {object} opinions Independent reviewer opinions.
+ * @param {object} debate Deliberation response.
+ * @returns {string}
+ */
+function buildFinalPrompt(profile, opinions, debate) {
+  return `You are the panel chair reaching a FINAL hiring decision. Do NOT simply average the four scores. Weigh each reviewer's evidence, confidence, and whether their position moved during deliberation, then reason to a decision.
+
+CANDIDATE PROFILE:
+${JSON.stringify(profile)}
+
+INDEPENDENT OPINIONS:
+${JSON.stringify(opinions)}
+
+DELIBERATION:
+${JSON.stringify(debate)}
+
+Respond with ONLY valid JSON, no markdown fences:
+{"recommendation":"Strong Hire"|"Hire"|"Lean Hire"|"No Hire"|"Strong No Hire","confidence":"low"|"medium"|"high","final_score":<integer 0-100, your reasoned synthesis, NOT an average>,"reasoning":"<2-3 sentences on HOW you weighed the evidence>","strengths":["<short>"] (2-4 items),"concerns":["<short>"] (1-3 items),"unresolved_disagreements":["<short>"] (0-3 items, drawn from the deliberation)}`;
+}
+
+/* ============================================================
+   FOOTER INFO MODAL
+   ============================================================ */
+const FOOTER_MODAL_CONTENT = {
+  about: {
+    title: 'About HireSense',
+    sub: 'The Panel · Our approach',
+    body: `
+      <p>HireSense started from a simple frustration: most AI hiring tools collapse a candidate down to one number, decided by one model, in one pass — and call that a "recommendation."</p>
+      <p>We think a real hiring decision looks more like a panel. So HireSense runs four independent reviewers — Technical, HR &amp; Culture, Hiring Manager, and Skeptic — against the same resume and transcript, each sealed off from the others until deliberation opens. They argue, revise, and sometimes disagree on the record. A chair then reasons to one verdict, and explicitly reports anything the panel never fully resolved.</p>
+      <p>No averaging. No hidden disagreement. Just a decision you can actually trace back to evidence.</p>
+    `
+  },
+  privacy: {
+    title: 'Privacy policy',
+    sub: 'Last updated · 2026',
+    body: `
+      <h4>What we process</h4>
+      <p>When you convene a panel, the resume and interview transcript text you provide is sent to our model provider solely to generate the structured profile, the four reviewer opinions, the deliberation, and the final verdict for that case.</p>
+      <h4>What we don't do</h4>
+      <p>We don't sell candidate data, and we don't use it to train models. Case data lives in your own browser/session unless you've connected persistent storage.</p>
+      <h4>Requests</h4>
+      <p>You can delete a case at any time from the Candidates view. For data questions, reach us at <a class="mail-link" href="mailto:privacy@hiresense.app">privacy@hiresense.app</a>.</p>
+    `
+  },
+  terms: {
+    title: 'Terms of service',
+    sub: 'Last updated · 2026',
+    body: `
+      <h4>Using HireSense</h4>
+      <p>HireSense is provided as a hiring-assistance tool. Verdicts are generated by AI reviewers and are meant to inform, not replace, your own hiring judgment and any applicable legal or compliance review.</p>
+      <h4>No warranty</h4>
+      <p>Reviewer opinions, scores, and verdicts may contain errors. You're responsible for verifying any claim before acting on it in a real hiring decision.</p>
+      <h4>Acceptable use</h4>
+      <p>Don't submit candidate data you don't have the right to process, and don't use HireSense as the sole basis for a decision where local law requires human review.</p>
+    `
+  },
+  contact: {
+    title: 'Contact',
+    sub: 'We read everything',
+    body: `
+      <div class="contact-row"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg><a class="mail-link" href="mailto:hello@hiresense.app">hello@hiresense.app</a></div>
+      <div class="contact-row"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 19c-4.3 1.4-4.3-2.5-6-3m12 5v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.2 4.2 0 0 0-.1-3.2s-1.1-.3-3.5 1.3a12.3 12.3 0 0 0-6.2 0C6.5 2.8 5.4 3.1 5.4 3.1a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 4 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21"/></svg><span>Issues &amp; feedback on the project's GitHub repo</span></div>
+      <p style="margin-top:14px;">Bug reports, feature ideas, or just want to talk about how the panel should weigh disagreement — all welcome.</p>
+    `
+  }
+};
+
+// ---------------------------------------------------------------------------
+// Authentication shell
+// ---------------------------------------------------------------------------
+// Sign-in is intentionally UI-only in this demo. No credentials are stored
+// or sent anywhere; submitting the form simply enters the application shell.
+function openSignIn() {
+  const modal = document.getElementById('signin-modal');
+
+  if (modal) {
+    modal.classList.add('active');
+  }
+
+  setTimeout(() => document.getElementById('signin-email')?.focus(), 50);
+}
+
+function closeSignIn() {
+  const modal = document.getElementById('signin-modal');
+
+  if (modal) {
+    modal.classList.remove('active');
+  }
+}
+
+function submitSignIn(event) {
+  event.preventDefault();
+  closeSignIn();
+
+  playChamberTransition(() => {
+    document.getElementById('view-landing').classList.remove('active');
+    document.getElementById('view-app').classList.add('active');
+    navigate('dashboard');
+  }, 'Entering the chambers');
+}
+
+function openFooterModal(key){
+  const c = FOOTER_MODAL_CONTENT[key];
+  if(!c) return;
+  document.getElementById('fm-title').textContent = c.title;
+  document.getElementById('fm-sub').textContent = c.sub;
+  document.getElementById('fm-body').innerHTML = c.body;
+  document.getElementById('footer-modal').classList.add('active');
+  document.body.style.overflow = 'hidden';
+}
+function closeFooterModal(){
+  document.getElementById('footer-modal').classList.remove('active');
+  document.body.style.overflow = '';
+}
+document.addEventListener('keydown', e => {
+  if(e.key === 'Escape'){ closeFooterModal(); closeSignIn(); }
+});
+
+/* ============================================================
+   STATE
+   ============================================================
+   PERSONAS defines the four independent reviewers on the panel.
+   Each one only ever sees the resume, transcript, and profile —
+   never another persona's opinion — until the debate stage.
+============================================================ */
+const PERSONAS = {
+  tech: {
+    key: 'tech',
+    name: 'Technical',
+    color: 'var(--tech)',
+    softVar: '--tech-soft',
+    pitch: 0.85,
+    brief: "a senior technical assessor evaluating the depth, accuracy, and evidence behind the candidate's technical claims and skills",
+    icon: '<rect x="7" y="7" width="10" height="10" rx="1.5"/><path d="M9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3"/>'
+  },
+  hr: {
+    key: 'hr',
+    name: 'HR & Culture',
+    color: 'var(--hr)',
+    softVar: '--hr-soft',
+    pitch: 1.15,
+    brief: "an HR and culture assessor evaluating communication clarity, teamwork signals, honesty, and consistency of tone across the resume and transcript",
+    icon: '<path d="M12 20.5s-7.2-4.5-9.4-9C1.2 8 2.7 4.4 6.3 4.4c2 0 3.6 1.2 5.7 3.5 2.1-2.3 3.7-3.5 5.7-3.5 3.6 0 5.1 3.6 3.7 7.1-2.2 4.5-9.4 9-9.4 9z"/>'
+  },
+  hm: {
+    key: 'hm',
+    name: 'Hiring Manager',
+    color: 'var(--hm)',
+    softVar: '--hm-soft',
+    pitch: 0.95,
+    brief: "a hiring manager evaluating whether this candidate is worth hiring for the target role right now, weighing business fit and priorities",
+    icon: '<circle cx="12" cy="12" r="3.2"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/>'
+  },
+  sk: {
+    key: 'sk',
+    name: 'Skeptic',
+    color: 'var(--sk)',
+    softVar: '--sk-soft',
+    pitch: 1.05,
+    brief: "a skeptical fact-checker actively looking for contradictions, exaggeration, unverifiable claims, and red flags between the resume and the transcript",
+    icon: '<circle cx="10.5" cy="10.5" r="6.5"/><path d="M20 20l-4.8-4.8"/>'
+  }
+};
+
+const PKEYS = ['tech', 'hr', 'hm', 'sk'];
+
+let CASES = [];            // persisted, real cases
+let DEMO = [];              // seeded demo cases (not persisted)
+let currentCaseId = null;
+let currentAgentTab = 'tech';
+let speaking = false;
+let selectedSampleId = null;
+let sampleBag = [];
+
+/* ============================================================
+   API LAYER
+   ============================================================
+   callModel() posts to our own /api/chat serverless proxy, which
+   forwards the request to Groq and keeps the real API key server-side. See api/chat.js.
+============================================================ */
+
+/**
+ * Send a single prompt to the model via our backend proxy.
+ * @param {string} prompt - The full prompt text for this call.
+ * @returns {Promise<string>} The model's raw text response.
+ */
+async function callModel(prompt) {
+  const response = await fetch('/api/chat', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      messages: [{ role: 'user', content: prompt }]
+    })
+  });
+
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    throw new Error(data.error || ('Model call failed (' + response.status + ')'));
+  }
+
+  if (!Array.isArray(data.content)) {
+    throw new Error('The model server returned an invalid response.');
+  }
+
+  return data.content.map(block => block.type === 'text' ? block.text : '').join('\n');
+}
+
+/**
+ * Run the full four-stage panel pipeline for a single case, persisting
+ * and re-rendering after each stage so progress is visible live.
+ * @param {object} c - The case object (mutated in place).
+ */
+async function runPipeline(c) {
+  if (c.isMock && c.mockId) {
+    const sample = SAMPLE_CASES.find(x => x.id === c.mockId);
+    if (sample) return runMockPipeline(c, sample);
+  }
+  c.status = 'running';
+  c.error = null;
+  c.stage = 'profile';
+  renderCaseDetail(c.id);
+
+  try {
+    // Stage 1: extract a structured profile from the raw text.
+    const profileText = await callModel(buildProfilePrompt(c.resume, c.transcript));
+    c.profile = parseJSON(profileText);
+    c.stage = 'agents';
+    await persist();
+    renderCaseDetail(c.id);
+
+    // Stage 2: run reviewers independently. We intentionally run these one at
+    // a time so a free-tier provider is less likely to reject a burst of four
+    // simultaneous requests. Each reviewer still sees only the candidate evidence.
+    c.opinions = {};
+    for (const key of PKEYS) {
+      const opinionText = await callModel(
+        buildAgentPrompt(PERSONAS[key], c.profile, c.resume, c.transcript)
+      );
+      c.opinions[key] = normalizeOpinion(parseJSON(opinionText));
+      renderCaseDetail(c.id);
+    }
+    c.stage = 'debate';
+    await persist();
+    renderCaseDetail(c.id);
+
+    // Stage 3: reviewers deliberate, responding to each other directly.
+    const debateText = await callModel(buildDebatePrompt(c.profile, c.opinions));
+    c.debate = normalizeDebate(parseJSON(debateText));
+    c.stage = 'final';
+    await persist();
+    renderCaseDetail(c.id);
+
+    // Stage 4: panel chair reasons to a final, weighted decision.
+    const finalText = await callModel(buildFinalPrompt(c.profile, c.opinions, c.debate));
+    c.final = normalizeFinal(parseJSON(finalText));
+    c.status = 'complete';
+    c.stage = 'done';
+    await persist();
+    toast('ok', 'Verdict reached for ' + c.name + '.');
+  } catch (err) {
+    c.status = 'error';
+    c.errorMsg = err.message || 'Something went wrong';
+    await persist();
+    toast('err', 'Pipeline stopped: ' + c.errorMsg);
+  }
+
+  renderCaseDetail(c.id);
+  renderSidebarBadges();
+}
+
+
+/* ============================================================
+   SAMPLE CASE PIPELINE
+   ============================================================
+   Prepared candidate scenarios use the same progressive UI stages as live analysis.
+============================================================ */
+const SAMPLE_CASES = [
+  {
+    id:'sample-1', name:'Priya Kannan', role:'Product Analytics Lead',
+    resume:'Priya Kannan — 5 years in product analytics. Owned the experimentation platform at a Series C fintech, scaling it from 10 to 120 active experiments per quarter. Previously data analyst at a retail startup.',
+    transcript:'Interviewer: tell me about the experimentation platform. Priya: when I joined we ran maybe 10 experiments a quarter, mostly ad hoc in notebooks. I built out a self-serve platform with automatic guardrails for sample ratio mismatch, and by the time I left teams were running about 120 a quarter without needing my sign-off on every one.',
+    profile:{name:'Priya Kannan',target_role:'Product Analytics Lead',years_experience:'5 years',skills:['Product Analytics','Experimentation Platform','Data Analysis','Platform Scaling','Self-Serve Systems','Guardrails','Sample Ratio Management','Retail Data Analysis'],claims:[{text:'Owned an experimentation platform that scaled from 10 to 120 active experiments per quarter',source:'resume'},{text:'Built a self-serve experimentation platform with sample-ratio-mismatch guardrails',source:'transcript'},{text:'Teams later ran about 120 experiments per quarter without her sign-off',source:'transcript'}]},
+    opinions:{
+      tech:{score:88,verdict:'Strong evidence of experimentation-platform ownership with concrete scale and statistical guardrails.',quotes:[{text:'automatic guardrails for sample ratio mismatch',note:'specific experimentation safeguard'},{text:'from 10 to 120 active experiments per quarter',note:'clear scale metric'}],concerns:[],confidence:'high'},
+      hr:{score:82,verdict:'The candidate communicates ownership clearly and gives a consistent story across sources.',quotes:[{text:'I built out a self-serve platform',note:'clear first-person ownership'}],concerns:['Limited evidence about managing disagreement across teams'],confidence:'high'},
+      hm:{score:91,verdict:'The combination of scale, self-service, and guardrails is highly relevant to the lead role.',quotes:[{text:'teams were running about 120 a quarter without needing my sign-off',note:'shows durable enablement'}],concerns:[],confidence:'high'},
+      sk:{score:76,verdict:'The claims are credible but the transcript does not establish how much of the platform Priya personally engineered.',quotes:[{text:'I built out a self-serve platform',note:'scope of personal contribution unclear'}],concerns:['Individual contribution versus team contribution needs probing'],confidence:'medium'}
+    },
+    debate:{turns:[{persona:'sk',text:'The scale is convincing, but I want to separate owning the platform from personally building every core component.',revised_score:null},{persona:'tech',text:'Fair distinction. The sample-ratio guardrail is specific enough to suggest meaningful technical involvement, not just program ownership.',revised_score:90},{persona:'hm',text:'Exactly. For this role I care more about creating a system teams can safely use at scale than who wrote every module.',revised_score:null},{persona:'hr',text:'And her language stays consistent between the resume and interview, which reduces the risk of inflated ownership.',revised_score:null},{persona:'sk',text:'I agree the evidence is stronger than I first gave it credit for. I will move up, while keeping the contribution-scope question.',revised_score:82}],unresolved_disagreements:['Exact division of engineering work within the platform remains unconfirmed']},
+    final:{recommendation:'Strong Hire',confidence:'high',final_score:87,reasoning:'The panel has unusually concrete evidence of product analytics impact: the experimentation system scaled materially, added meaningful statistical guardrails, and reduced operational dependency on the candidate. The only remaining gap is the exact split between individual and team implementation work, which is not large enough to offset the demonstrated product ownership.',strengths:['Scaled experimentation from 10 to 120 quarterly experiments','Built self-serve workflows with statistical guardrails','Created durable team independence from manual sign-off'],concerns:['Exact individual engineering contribution is not fully established'],unresolved_disagreements:['Exact division of engineering work within the platform remains unconfirmed']}
+  },
+  {
+    id:'sample-2', name:'Marcus Lee', role:'Senior Data Engineer',
+    resume:'Marcus Lee — 7 years of data engineering. Led a warehouse modernization from legacy ETL jobs to dbt and Snowflake, claiming a 60% reduction in pipeline failures.',
+    transcript:'Interviewer: what changed after the migration? Marcus: I owned the migration plan, but the platform team handled most of the Snowflake infrastructure. Our pipeline failure rate dropped roughly 60% after we standardized tests and alerting.',
+    profile:{name:'Marcus Lee',target_role:'Senior Data Engineer',years_experience:'7 years',skills:['Data Engineering','dbt','Snowflake','ETL','Data Quality','Alerting'],claims:[{text:'Led a warehouse modernization to dbt and Snowflake',source:'resume'},{text:'Owned the migration plan while the platform team handled Snowflake infrastructure',source:'transcript'},{text:'Reduced pipeline failures by roughly 60%',source:'transcript'}]},
+    opinions:{
+      tech:{score:84,verdict:'Strong data-engineering fundamentals with credible ownership of reliability improvements.',quotes:[{text:'standardized tests and alerting',note:'good reliability practice'}],concerns:['Infrastructure depth appears shared with platform team'],confidence:'high'},
+      hr:{score:86,verdict:'Clear about shared ownership and avoids overstating infrastructure responsibilities.',quotes:[{text:'the platform team handled most of the Snowflake infrastructure',note:'transparent scope clarification'}],concerns:[],confidence:'high'},
+      hm:{score:89,verdict:'The reliability outcome and migration leadership fit a senior data-engineering mandate well.',quotes:[{text:'pipeline failure rate dropped roughly 60%',note:'strong business-facing reliability result'}],concerns:[],confidence:'high'},
+      sk:{score:78,verdict:'The 60% improvement is plausible but should be validated against a baseline and measurement period.',quotes:[{text:'dropped roughly 60%',note:'approximate metric needs context'}],concerns:['Metric lacks timeframe and absolute baseline'],confidence:'medium'}
+    },
+    debate:{turns:[{persona:'sk',text:'The 60% number is useful, but without a timeframe it is hard to judge how durable the improvement was.',revised_score:null},{persona:'hm',text:'True, but even a rough reliability metric is meaningful when paired with concrete testing and alerting changes.',revised_score:null},{persona:'tech',text:'I agree. The technical mechanism supports the outcome; I am not treating the missing timeframe as a major credibility problem.',revised_score:86},{persona:'hr',text:'And Marcus volunteered the platform-team boundary instead of taking full credit, which is a positive signal.',revised_score:null},{persona:'sk',text:'I will raise my score slightly. I still want the baseline and measurement window in a reference check.',revised_score:81}],unresolved_disagreements:['The exact baseline and measurement window for the 60% improvement are unknown']},
+    final:{recommendation:'Hire',confidence:'high',final_score:85,reasoning:'The strongest evidence is the combination of migration leadership, concrete reliability practices, and a material reduction in failures. The metric needs validation, but the candidate was appropriately transparent about shared infrastructure ownership, making the remaining uncertainty manageable.',strengths:['Led a credible warehouse modernization','Improved pipeline reliability with tests and alerting','Transparent about shared infrastructure ownership'],concerns:['60% improvement lacks a precise baseline and timeframe'],unresolved_disagreements:['Exact baseline and measurement window for the reliability improvement are unknown']}
+  },
+  {
+    id:'sample-3', name:'Elena Garcia', role:'Growth Product Manager',
+    resume:'Elena Garcia — 6 years in growth product management. Increased activation 22% at a consumer subscription company through onboarding experiments and lifecycle messaging.',
+    transcript:'Interviewer: what was your role in the activation lift? Elena: I set the experiment roadmap and worked with design and engineering. The final 22% was measured against the prior quarter, but we had to roll back one onboarding change because retention fell.',
+    profile:{name:'Elena Garcia',target_role:'Growth Product Manager',years_experience:'6 years',skills:['Growth Product','Experimentation','Activation','Lifecycle Messaging','Roadmapping','Cross-Functional Leadership'],claims:[{text:'Increased activation by 22%',source:'resume'},{text:'Set the experiment roadmap and partnered with design and engineering',source:'transcript'},{text:'Rolled back an onboarding change after retention fell',source:'transcript'}]},
+    opinions:{
+      tech:{score:73,verdict:'Good experimentation discipline, though the transcript lacks statistical detail about the lift.',quotes:[{text:'had to roll back one onboarding change because retention fell',note:'shows attention to downstream metrics'}],concerns:['No statistical significance or sample-size detail'],confidence:'medium'},
+      hr:{score:91,verdict:'Strong cross-functional communication and healthy willingness to reverse a bad decision.',quotes:[{text:'worked with design and engineering',note:'clear cross-functional behavior'}],concerns:[],confidence:'high'},
+      hm:{score:88,verdict:'Demonstrates practical growth judgment by balancing activation against retention.',quotes:[{text:'roll back one onboarding change',note:'protects long-term business health'}],concerns:['Could probe depth of experimentation strategy'],confidence:'high'},
+      sk:{score:69,verdict:'The 22% activation claim is directionally useful but needs stronger experimental context.',quotes:[{text:'measured against the prior quarter',note:'baseline may be confounded'}],concerns:['Prior-quarter comparison may not isolate causality'],confidence:'medium'}
+    },
+    debate:{turns:[{persona:'sk',text:'A prior-quarter comparison is not enough to attribute a 22% lift to the experiments.',revised_score:null},{persona:'hm',text:'Agreed on attribution, but the rollback is a stronger product signal than the headline percentage.',revised_score:null},{persona:'tech',text:'I would also reward the fact that retention was treated as a guardrail rather than ignored.',revised_score:77},{persona:'hr',text:'That behavior suggests mature collaboration: she changed course when the broader customer outcome worsened.',revised_score:null},{persona:'sk',text:'I still discount the headline metric, but I agree the decision-making process is stronger than the number alone suggests.',revised_score:74}],unresolved_disagreements:['Causal attribution of the 22% activation lift remains uncertain']},
+    final:{recommendation:'Hire',confidence:'medium',final_score:82,reasoning:'The panel values Elena more for her experimentation judgment and willingness to protect retention than for the unproven 22% headline lift. The evidence supports strong growth-product behavior, while the exact causal contribution should be tested in follow-up interviews.',strengths:['Balances activation with retention','Strong cross-functional ownership','Demonstrates willingness to roll back weak experiments'],concerns:['22% activation lift is not fully causally established'],unresolved_disagreements:['Causal attribution of the activation lift remains uncertain']}
+  },
+  {
+    id:'sample-4', name:'Daniel Okafor', role:'Engineering Manager',
+    resume:'Daniel Okafor — 9 years software engineering, 3 years management. Managed a 12-person team and reduced release cycle time from two weeks to three days.',
+    transcript:'Interviewer: how did you reduce release time? Daniel: I changed the planning cadence and introduced smaller batches. CI was owned by another manager, so I would not claim the tooling changes as mine. The team also had two senior engineers driving implementation.',
+    profile:{name:'Daniel Okafor',target_role:'Engineering Manager',years_experience:'9 years',skills:['Engineering Management','Planning','Delivery','Team Leadership','Agile','Release Processes'],claims:[{text:'Managed a 12-person engineering team',source:'resume'},{text:'Reduced release cycle time from two weeks to three days',source:'resume'},{text:'Introduced smaller batches and changed planning cadence',source:'transcript'},{text:'CI tooling was owned by another manager',source:'transcript'}]},
+    opinions:{
+      tech:{score:71,verdict:'Limited direct evidence of technical depth, but appropriate engineering-management scope.',quotes:[{text:'CI was owned by another manager',note:'clear ownership boundary'}],concerns:['Technical execution depth is mostly indirect'],confidence:'medium'},
+      hr:{score:94,verdict:'Exceptional ownership clarity and team-oriented language without taking undue credit.',quotes:[{text:'I would not claim the tooling changes as mine',note:'explicitly rejects inflated credit'}],concerns:[],confidence:'high'},
+      hm:{score:90,verdict:'The delivery improvement and team size align well with an engineering-manager role.',quotes:[{text:'Managed a 12-person engineering team',note:'directly relevant management scope'}],concerns:['Could probe hiring and performance-management experience'],confidence:'high'},
+      sk:{score:83,verdict:'The result is credible because Daniel distinguishes his process changes from other teams\' work.',quotes:[{text:'the team also had two senior engineers driving implementation',note:'appropriately shared credit'}],concerns:[],confidence:'high'}
+    },
+    debate:{turns:[{persona:'hr',text:'The strongest signal here is that Daniel actively separates his leadership work from CI changes owned elsewhere.',revised_score:null},{persona:'sk',text:'I agree. That makes the three-day claim more credible because he is not pretending to have controlled every lever.',revised_score:null},{persona:'tech',text:'The technical depth is thinner, but for an EM that is not necessarily a problem if he can lead strong engineers effectively.',revised_score:75},{persona:'hm',text:'Exactly. I want to test hiring and coaching, not turn this into a senior-engineer interview.',revised_score:null},{persona:'hr',text:'I am comfortable with a strong recommendation provided the people-management references are solid.',revised_score:null}],unresolved_disagreements:['Depth of hiring and performance-management experience needs further validation']},
+    final:{recommendation:'Strong Hire',confidence:'high',final_score:88,reasoning:'Daniel demonstrates the management behavior the role requires: measurable delivery improvement, explicit ownership boundaries, and respect for the senior engineers who executed the work. The remaining question is people-management depth, not credibility of the operating story.',strengths:['Managed a 12-person engineering team','Improved release cadence materially','Shows unusually clear ownership and shared-credit behavior'],concerns:['Hiring and performance-management depth needs reference validation'],unresolved_disagreements:['Depth of hiring and performance-management experience needs further validation']}
+  },
+  {
+    id:'sample-5', name:'Sofia Chen', role:'UX Designer',
+    resume:'Sofia Chen — 4 years product design. Led redesign of checkout and claims a 35% conversion increase after launch.',
+    transcript:'Interviewer: how did you measure the conversion improvement? Sofia: the 35% came from comparing the launch month with the previous month. We did not run a controlled experiment. Engineering implemented most of the interaction changes from my specs.',
+    profile:{name:'Sofia Chen',target_role:'UX Designer',years_experience:'4 years',skills:['Product Design','UX Research','Checkout','Prototyping','Design Systems'],claims:[{text:'Led a checkout redesign',source:'resume'},{text:'Claims a 35% conversion increase after launch',source:'resume'},{text:'The 35% was a month-over-month comparison without a controlled experiment',source:'transcript'}]},
+    opinions:{
+      tech:{score:64,verdict:'The design work may be solid, but the headline conversion result is methodologically weak.',quotes:[{text:'We did not run a controlled experiment',note:'limits causal confidence'}],concerns:['Conversion attribution is weak'],confidence:'high'},
+      hr:{score:84,verdict:'Sofia is candid about measurement limitations and describes collaboration appropriately.',quotes:[{text:'We did not run a controlled experiment',note:'transparent about evidence limits'}],concerns:[],confidence:'high'},
+      hm:{score:76,verdict:'Relevant checkout experience, but the business-impact claim should not be taken at face value.',quotes:[{text:'checkout redesign',note:'directly relevant product surface'}],concerns:['Impact metric needs reframing'],confidence:'medium'},
+      sk:{score:45,verdict:'The 35% claim is not sufficient evidence of design-driven conversion impact.',quotes:[{text:'comparing the launch month with the previous month',note:'confounded comparison'}],concerns:['Headline impact claim overstates certainty'],confidence:'high'}
+    },
+    debate:{turns:[{persona:'sk',text:'I do not think the 35% should survive as an evidence-backed impact claim.',revised_score:null},{persona:'hr',text:'I agree on the metric, but Sofia disclosed the limitation immediately when asked, which matters for trust.',revised_score:null},{persona:'tech',text:'The design itself can still be good; we just need to separate design quality from causal business impact.',revised_score:68},{persona:'hm',text:'That distinction is fair. I would continue the process, but I would rewrite the impact claim as an observed month-over-month change.',revised_score:null},{persona:'sk',text:'I can move slightly on the candidate overall, but the original 35% framing remains a red flag in the resume.',revised_score:51}],unresolved_disagreements:['Whether the resume wording materially overstates the impact remains a concern']},
+    final:{recommendation:'Lean Hire',confidence:'medium',final_score:68,reasoning:'The candidate shows relevant checkout design experience and good transparency when challenged, but the resume presents a 35% conversion gain with more causal certainty than the evidence supports. The panel would proceed only if the portfolio demonstrates strong design craft and research depth independent of that metric.',strengths:['Relevant checkout redesign experience','Transparent about weak measurement design','Clear collaboration with engineering'],concerns:['35% conversion claim is not causally established','Resume wording should be more precise'],unresolved_disagreements:['Whether the impact wording materially overstates the result remains a concern']}
+  },
+  {
+    id:'sample-6', name:'Noah Williams', role:'Sales Operations Analyst',
+    resume:'Noah Williams — 3 years sales operations. Automated weekly reporting and reduced manual reporting time by 15 hours per week.',
+    transcript:'Interviewer: what did you automate? Noah: I built the SQL queries and a dashboard, but our CRM admin scheduled the refresh. The 15 hours was based on interviews with five reps rather than a timed study.',
+    profile:{name:'Noah Williams',target_role:'Sales Operations Analyst',years_experience:'3 years',skills:['Sales Operations','SQL','Dashboards','Reporting Automation','CRM'],claims:[{text:'Automated weekly reporting',source:'resume'},{text:'Reduced manual reporting time by 15 hours per week',source:'resume'},{text:'Built SQL queries and dashboard while CRM admin scheduled refreshes',source:'transcript'}]},
+    opinions:{
+      tech:{score:78,verdict:'Good practical automation skills with clear understanding of system boundaries.',quotes:[{text:'I built the SQL queries and a dashboard',note:'specific implementation ownership'}],concerns:['Automation ownership was shared'],confidence:'high'},
+      hr:{score:87,verdict:'Communicates scope honestly and gives a reasonable basis for the time-saved estimate.',quotes:[{text:'based on interviews with five reps',note:'explains estimate methodology'}],concerns:[],confidence:'high'},
+      hm:{score:81,verdict:'The work is useful and appropriately scoped for a sales-operations analyst.',quotes:[{text:'reduced manual reporting time',note:'clear operational benefit'}],concerns:['Could probe stakeholder management'],confidence:'medium'},
+      sk:{score:72,verdict:'The 15-hour estimate is directional rather than a measured productivity result.',quotes:[{text:'based on interviews with five reps',note:'self-reported estimate'}],concerns:['Time-saved figure is not experimentally measured'],confidence:'medium'}
+    },
+    debate:{turns:[{persona:'sk',text:'I am comfortable with the automation, but not with presenting 15 hours as a measured result.',revised_score:null},{persona:'hr',text:'That is already how Noah described it. He gave the source of the estimate instead of pretending it was audited.',revised_score:null},{persona:'tech',text:'The actual SQL and dashboard work is concrete enough for me to maintain my score.',revised_score:null},{persona:'hm',text:'Agreed. For this role, practical automation plus stakeholder evidence is enough to move forward.',revised_score:83},{persona:'sk',text:'I will keep a modest discount for the estimate, but I no longer see it as a credibility issue.',revised_score:76}],unresolved_disagreements:['Exact hours saved are estimated rather than directly measured']},
+    final:{recommendation:'Hire',confidence:'high',final_score:81,reasoning:'The core automation work is concrete and appropriately scoped, while the candidate is transparent that the time-saved figure is an estimate. The panel sees the metric as directional evidence rather than a credibility problem.',strengths:['Built useful SQL and dashboard automation','Clear ownership boundaries','Transparent about how impact was estimated'],concerns:['Hours saved are not directly measured'],unresolved_disagreements:['Exact hours saved remain an estimate']}
+  },
+  {
+    id:'sample-7', name:'Riya Mehta', role:'ML Engineer',
+    resume:'Riya Mehta — 5 years machine learning. Built a recommendation model that improved click-through rate 18% and cut inference cost 30%.',
+    transcript:'Interviewer: how did you achieve the improvement? Riya: I trained the ranking model and optimized feature retrieval. The 18% CTR improvement came from an A/B test over six weeks. The cost reduction came after moving batch features to a cached store.',
+    profile:{name:'Riya Mehta',target_role:'ML Engineer',years_experience:'5 years',skills:['Machine Learning','Ranking Models','Feature Retrieval','A/B Testing','Inference Optimization','Python'],claims:[{text:'Built a recommendation model improving CTR by 18%',source:'resume'},{text:'Reduced inference cost by 30%',source:'resume'},{text:'Ran a six-week A/B test and optimized feature retrieval',source:'transcript'}]},
+    opinions:{
+      tech:{score:95,verdict:'Excellent evidence of end-to-end ML ownership with measured product and infrastructure outcomes.',quotes:[{text:'The 18% CTR improvement came from an A/B test over six weeks',note:'strong causal evidence'},{text:'optimized feature retrieval',note:'specific systems work'}],concerns:[],confidence:'high'},
+      hr:{score:85,verdict:'Explains complex work clearly and connects technical changes to outcomes.',quotes:[{text:'moving batch features to a cached store',note:'explains optimization simply'}],concerns:['Limited people-leadership evidence'],confidence:'high'},
+      hm:{score:93,verdict:'Directly matches a role requiring measurable ML product impact and cost discipline.',quotes:[{text:'cut inference cost 30%',note:'strong operational outcome'}],concerns:[],confidence:'high'},
+      sk:{score:90,verdict:'The strongest claims are backed by specific test design and implementation detail.',quotes:[{text:'A/B test over six weeks',note:'credible experimental framing'}],concerns:['Would still validate experiment population and guardrails'],confidence:'high'}
+    },
+    debate:{turns:[{persona:'sk',text:'This is much stronger than a generic CTR claim because she gives the experiment duration and mechanism.',revised_score:null},{persona:'tech',text:'Agreed. The feature-retrieval work also explains the cost reduction rather than leaving it as a black-box outcome.',revised_score:null},{persona:'hm',text:'This is exactly the kind of dual product-and-infrastructure impact we need.',revised_score:95},{persona:'hr',text:'Communication is also unusually clear for a technically deep example.',revised_score:null},{persona:'sk',text:'I am comfortable calling the evidence high confidence, subject to normal validation of the experiment population.',revised_score:92}],unresolved_disagreements:[]},
+    final:{recommendation:'Strong Hire',confidence:'high',final_score:94,reasoning:'All reviewers converge on concrete, independently credible evidence: a six-week A/B test for the product lift and a specific caching change for cost reduction. The candidate combines modeling, experimentation, and systems optimization with unusually strong evidence quality.',strengths:['Measured 18% CTR lift through a defined A/B test','Reduced inference cost through concrete systems optimization','Explains end-to-end ML ownership clearly'],concerns:['Experiment population and guardrails should be verified in references'],unresolved_disagreements:[]}
+  },
+  {
+    id:'sample-8', name:'Arjun Rao', role:'Frontend Engineer',
+    resume:'Arjun Rao — 4 years frontend development. Rebuilt the main web app in React and claims a 40% faster load time.',
+    transcript:'Interviewer: what changed technically? Arjun: I migrated the largest screens to React and introduced code splitting. The 40% came from Lighthouse scores on my laptop before and after; production RUM data was not available.',
+    profile:{name:'Arjun Rao',target_role:'Frontend Engineer',years_experience:'4 years',skills:['React','JavaScript','Code Splitting','Performance','Frontend Architecture'],claims:[{text:'Rebuilt the main web app in React',source:'resume'},{text:'Claims a 40% faster load time',source:'resume'},{text:'Used code splitting and compared Lighthouse scores locally',source:'transcript'}]},
+    opinions:{
+      tech:{score:82,verdict:'Solid frontend performance work with credible techniques, though production impact is unverified.',quotes:[{text:'introduced code splitting',note:'standard performance technique'}],concerns:['No production RUM validation'],confidence:'high'},
+      hr:{score:80,verdict:'Provides a straightforward explanation and does not hide the limitations of the measurement.',quotes:[{text:'production RUM data was not available',note:'transparent evidence limitation'}],concerns:[],confidence:'high'},
+      hm:{score:78,verdict:'Relevant React migration experience, but the impact claim should be treated as directional.',quotes:[{text:'migrated the largest screens to React',note:'relevant migration scope'}],concerns:['Production performance evidence missing'],confidence:'medium'},
+      sk:{score:58,verdict:'The 40% figure is not a production load-time measurement and should not be treated as such.',quotes:[{text:'on my laptop before and after',note:'weak real-world benchmark'}],concerns:['Headline metric is not production-grade'],confidence:'high'}
+    },
+    debate:{turns:[{persona:'sk',text:'A laptop Lighthouse comparison cannot substantiate a production 40% load-time improvement.',revised_score:null},{persona:'tech',text:'Correct, but code splitting and the React migration are still credible technical work independent of that percentage.',revised_score:84},{persona:'hm',text:'I would continue, with a practical frontend exercise focused on performance measurement.',revised_score:null},{persona:'hr',text:'Arjun is candid about the missing RUM data, which keeps this from becoming a trust issue.',revised_score:null},{persona:'sk',text:'I agree. I still discount the impact claim heavily, but I would not reject the candidate on it alone.',revised_score:65}],unresolved_disagreements:['Production performance impact is not established']},
+    final:{recommendation:'Lean Hire',confidence:'medium',final_score:73,reasoning:'The technical work itself is credible, but the headline performance result is measured in a way that does not generalize to production users. The panel would advance Arjun if a practical exercise confirms frontend depth and a disciplined approach to real-world performance measurement.',strengths:['Credible React migration and code-splitting work','Transparent about benchmark limitations','Relevant frontend performance experience'],concerns:['40% performance claim is not production-validated'],unresolved_disagreements:['Production performance impact is not established']}
+  }
+];
+
+function getNextSampleCase(){
+  if(!sampleBag.length){
+    sampleBag=SAMPLE_CASES.map((_,i)=>i);
+    for(let i=sampleBag.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [sampleBag[i],sampleBag[j]]=[sampleBag[j],sampleBag[i]]; }
+  }
+  return SAMPLE_CASES[sampleBag.pop()];
+}
+
+/**
+ * Resolve after a short delay so staged sample responses feel progressive.
+ * @param {number} milliseconds Delay duration.
+ * @returns {Promise<void>}
+ */
+function delay(milliseconds) {
+  return new Promise(resolve => setTimeout(resolve, milliseconds));
+}
+
+async function runMockPipeline(c, sample){
+  c.status='running'; c.error=null; c.errorMsg=null; c.stage='profile';
+  renderCaseDetail(c.id);
+  await delay(1400);
+  c.profile=JSON.parse(JSON.stringify(sample.profile));
+  c.stage='agents';
+  renderCaseDetail(c.id);
+  await delay(1000);
+  c.opinions={};
+  for(const key of PKEYS){
+    await delay(1100);
+    c.opinions[key]=JSON.parse(JSON.stringify(sample.opinions[key]));
+    renderCaseDetail(c.id);
+  }
+  c.stage='debate';
+  renderCaseDetail(c.id);
+  await delay(1700);
+  c.debate=JSON.parse(JSON.stringify(sample.debate));
+  c.stage='final';
+  renderCaseDetail(c.id);
+  await delay(1800);
+  c.final=JSON.parse(JSON.stringify(sample.final));
+  c.status='complete'; c.stage='done';
+  renderCaseDetail(c.id);
+  renderSidebarBadges();
+  toast('ok','Verdict reached for '+c.name+'.');
+}
+
+
+/* ============================================================
+   PERSISTENCE
+   ============================================================
+   Uses the browser's own localStorage — works identically on
+   file://, GitHub Pages, and Vercel. No external dependency.
+============================================================ */
+async function loadCases(){
+  try{
+    const raw = localStorage.getItem('hiresense_cases');
+    CASES = raw ? JSON.parse(raw) : [];
+  }catch(e){ CASES=[]; }
+}
+async function persist(){
+  try{ localStorage.setItem('hiresense_cases', JSON.stringify(CASES)); }
+  catch(e){ toast('err','Could not save case locally.'); }
+}
+function allCases() {
+  return [...CASES, ...DEMO];
+}
+function findCase(id) {
+  return allCases().find(candidate => candidate.id === id);
+}
+
+/* ============================================================
+   DEMO SEED DATA
+   ============================================================ */
+function seedDemo(){
+  DEMO=[
+    {id:'demo-1',isDemo:true,name:'Aisha Patel',role:'Senior Backend Engineer',createdAt:Date.now()-3600e3*5,status:'complete',
+      resume:'Aisha Patel — 6 years backend engineering. Led microservices migration at Northwind Logistics, architected the checkout service split.',
+      transcript:'Interviewer: tell me about a project you\'re proud of. Aisha: I architected our microservices migration, which reduced p95 latency by 32% and let us deploy the checkout path independently from the monolith.',
+      profile:{name:'Aisha Patel',target_role:'Senior Backend Engineer',years_experience:'6 years',
+        skills:['Distributed systems','Microservices','Kubernetes','Postgres','Go','Incident response'],
+        claims:[{text:'Architected microservices migration reducing p95 latency by 32%',source:'transcript'},{text:'Led checkout service split from monolith',source:'resume'}]},
+      opinions:{
+        tech:{score:86,verdict:'Strong, specific evidence of systems ownership at scale.',quotes:[{text:'Architected our microservices migration, which reduced p95 latency by 32%',note:'quantified, technically specific'}],concerns:[],confidence:'high'},
+        hr:{score:74,verdict:'Communicates clearly and takes ownership language seriously.',quotes:[{text:'I architected... which reduced... and let us deploy',note:'consistent first-person ownership'}],concerns:['Limited evidence of team conflict handling'],confidence:'medium'},
+        hm:{score:79,verdict:'Deploy-time improvement matches this quarter\'s infra priority.',quotes:[{text:'let us deploy the checkout path independently from the monolith',note:'directly relevant to open req'}],concerns:[],confidence:'medium'},
+        sk:{score:62,verdict:'Ownership language slightly overstated versus transcript detail.',quotes:[{text:'I architected',note:'no mention of team size or peer review'}],concerns:['\\"Architected\\" claimed solo with no supporting detail on collaborators'],confidence:'medium'}
+      },
+      debate:{turns:[
+        {persona:'sk',text:'The word "architected" implies solo ownership, but there\'s no mention of a team. I\'m docking points until that\'s clarified.',revised_score:null},
+        {persona:'tech',text:'Fair, but the 32% latency figure is specific enough that I don\'t think it\'s fabricated — that level of detail usually means direct involvement.',revised_score:80},
+        {persona:'hr',text:'Agreed with Technical — the language is consistent across resume and transcript, which is more telling than the word choice alone.',revised_score:null},
+        {persona:'hm',text:'Whether she led it solo or with a team, the outcome matches what we need this quarter. I\'m not moving.',revised_score:null},
+        {persona:'sk',text:'That\'s reasonable. I\'ll raise my score slightly, but I still think this needs a direct follow-up question in the next round.',revised_score:68}
+      ],unresolved_disagreements:['Whether the migration was solo-led or team-led is still unconfirmed']},
+      final:{recommendation:'Hire',confidence:'high',final_score:78,
+        reasoning:'Technical and Hiring Manager evidence is strong and specific, and the Skeptic\'s concern softened once cross-checked against consistent phrasing — it\'s a real gap to probe further, not a red flag.',
+        strengths:['Quantified, verifiable technical impact','Ownership language consistent across sources','Directly matches this quarter\'s infra priority'],
+        concerns:['Solo vs. team credit on the migration is unconfirmed'],
+        unresolved_disagreements:['Whether the migration was solo-led or team-led is still unconfirmed']}},
+    {id:'demo-2',isDemo:true,name:'Taylor Schmidt',role:'Full-Stack Architect',createdAt:Date.now()-3600e3*30,status:'complete',
+      resume:'Taylor Schmidt — Full-stack architect, 8 years. Built and maintained Kubernetes infrastructure for a 40-person engineering org.',
+      transcript:'Interviewer: walk me through your Kubernetes setup. Taylor: honestly I mostly used the platform team\'s Helm charts and tweaked configs, I didn\'t build the cluster from scratch.',
+      profile:{name:'Taylor Schmidt',target_role:'Full-Stack Architect',years_experience:'8 years',
+        skills:['React','Node.js','Kubernetes (config-level)','CI/CD'],
+        claims:[{text:'Resume states "built and maintained Kubernetes infrastructure"',source:'resume'},{text:'Transcript: mostly used platform team\'s Helm charts, did not build the cluster',source:'transcript'}]},
+      opinions:{
+        tech:{score:52,verdict:'Depth claim in resume is not backed by transcript detail.',quotes:[{text:'I mostly used the platform team\'s Helm charts',note:'contradicts "built infrastructure" framing'}],concerns:['Resume overstates infra ownership'],confidence:'high'},
+        hr:{score:70,verdict:'Honest and self-correcting when pressed on scope.',quotes:[{text:'honestly I mostly used',note:'volunteers the correction unprompted'}],concerns:[],confidence:'medium'},
+        hm:{score:55,verdict:'Skill level is real but title mismatch is a fit risk for an architect role.',quotes:[{text:'I didn\'t build the cluster from scratch',note:'below architect-level expectation'}],concerns:['May be over-titled for the seniority this role needs'],confidence:'medium'},
+        sk:{score:38,verdict:'"Full-stack architect" title inconsistent with backend-only, config-level evidence.',quotes:[{text:'built and maintained Kubernetes infrastructure',note:'directly contradicted in interview'}],concerns:['Resume and transcript disagree on infra ownership'],confidence:'high'}
+      },
+      debate:{turns:[
+        {persona:'sk',text:'This is a direct contradiction between resume and transcript, not just a gap. I\'m flagging it as a red flag, not a nuance.',revised_score:null},
+        {persona:'hr',text:'I hear you, but the fact that Taylor volunteered the correction without being caught out actually reads as honesty to me, not deception.',revised_score:null},
+        {persona:'tech',text:'HR has a point on intent, but I still have to score the technical claim as unverified at architect level — I\'m lowering mine slightly.',revised_score:48},
+        {persona:'hm',text:'Agreed with Technical. Honest or not, this isn\'t architect-level infra ownership, and that\'s the actual role we\'re hiring for.',revised_score:50},
+        {persona:'sk',text:'I\'ll soften "red flag" to "significant gap" given HR\'s point, but the title mismatch still needs to be resolved before an offer.',revised_score:41}
+      ],unresolved_disagreements:['Whether the resume overstatement reflects dishonesty or just imprecise phrasing is unresolved']},
+      final:{recommendation:'No Hire',confidence:'medium',final_score:47,
+        reasoning:'The Skeptic and Hiring Manager\'s concerns converge on a real seniority mismatch for an architect title, and HR\'s honesty defense doesn\'t change the actual skill evidence — only the interpretation of intent.',
+        strengths:['Transparent when directly questioned','Solid config-level Kubernetes familiarity'],
+        concerns:['Resume claims infrastructure ownership the transcript contradicts','Below architect-level seniority for this specific req'],
+        unresolved_disagreements:['Whether the overstatement was dishonest or just imprecise phrasing']}}
+  ];
+}
+
+/* ============================================================
+   UTIL
+   ============================================================ */
+// ---------------------------------------------------------------------------
+// Small presentation helpers
+// ---------------------------------------------------------------------------
+function uid() {
+  return `c${Date.now().toString(36)}${Math.random().toString(36).slice(2, 7)}`;
+}
+
+function initials(name) {
+  return (name || '?')
+    .split(' ')
+    .filter(Boolean)
+    .slice(0, 2)
+    .map(word => word[0].toUpperCase())
+    .join('');
+}
+
+function scoreClass(score) {
+  return score >= 75 ? 'score-good' : score >= 55 ? 'score-warn' : 'score-bad';
+}
+
+function recClass(recommendation) {
+  if (/strong hire|^hire/i.test(recommendation)) {
+    return 'rec-good';
+  }
+
+  return /lean/i.test(recommendation) ? 'rec-warn' : 'rec-bad';
+}
+
+function fmtDate(timestamp) {
+  const date = new Date(timestamp);
+
+  return date.toLocaleDateString(undefined, {
+    month: 'short',
+    day: 'numeric'
+  });
+}
+
+/**
+ * Show a short-lived status message without exposing raw HTML from callers.
+ * @param {'ok'|'err'} kind Toast style.
+ * @param {string} message User-facing message.
+ */
+function toast(kind, message) {
+  const element = document.createElement('div');
+  element.className = `toast ${kind}`;
+  element.innerHTML = `${kind === 'err' ? '⚠ ' : '✓ '}${esc(message)}`;
+
+  document.getElementById('toast-stack').appendChild(element);
+
+  setTimeout(() => {
+    element.style.transition = 'opacity .3s';
+    element.style.opacity = '0';
+
+    setTimeout(() => element.remove(), 300);
+  }, 3800);
+}
+
+/* ============================================================
+   ROUTING
+   ============================================================ */
+/**
+ * Plays a brief branded transition (the seal stamps in and fades)
+ * while swapping between the landing page and the app shell, so the
+ * cut between them doesn't feel instant. `cb` runs once the overlay
+ * is fully opaque, so the underlying view swap is hidden from view.
+ */
+function playChamberTransition(cb, label){
+  const vt = document.getElementById('view-transition');
+  document.getElementById('vt-label').textContent = label || '';
+  vt.classList.remove('active');
+  void vt.offsetWidth; // force reflow so the animation restarts every time
+  vt.classList.add('active');
+  setTimeout(cb, 260);
+  setTimeout(() => vt.classList.remove('active'), 620);
+}
+function goHome(){
+  playChamberTransition(() => {
+    document.getElementById('view-landing').classList.add('active');
+    document.getElementById('view-app').classList.remove('active');
+    window.scrollTo(0,0);
+  }, 'Leaving the chambers');
+}
+function enterApp(screen,arg){
+  playChamberTransition(() => {
+    document.getElementById('view-landing').classList.remove('active');
+    document.getElementById('view-app').classList.add('active');
+    navigate(screen||'dashboard',arg);
+  }, 'Entering the chambers');
+}
+function navigate(screen,arg){
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  document.querySelectorAll('.nav-item[data-nav="'+screen+'"]').forEach(n=>{
+    if(screen!=='agents'||n.dataset.agent===(arg||currentAgentTab)) n.classList.add('active');
+  });
+  window.scrollTo(0,0);
+  if(screen==='dashboard') renderDashboard();
+  else if(screen==='newcase') renderNewCase();
+  else if(screen==='candidates') renderCandidates();
+  else if(screen==='agents') renderAgents(arg||currentAgentTab);
+  else if(screen==='reports') renderReports();
+  else if(screen==='settings') renderSettings();
+  else if(screen==='case') renderCaseDetail(arg);
+}
+function goCase(id){
+  currentCaseId=id;
+  document.getElementById('view-landing').classList.remove('active');
+  document.getElementById('view-app').classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  document.querySelectorAll('.nav-item[data-nav="candidates"]').forEach(n=>n.classList.add('active'));
+  renderCaseDetail(id);
+  window.scrollTo(0,0);
+}
+function crumb(items){
+  return '<div class="crumb">'+items.map((it,i)=>{
+    if(i===items.length-1) return '<span class="current">'+esc(it.label)+'</span>';
+    return '<a onclick="'+it.fn+'">'+esc(it.label)+'</a><span class="sep">/</span>';
+  }).join('')+'</div>';
+}
+
+/* ============================================================
+   RENDER: DASHBOARD
+   ============================================================ */
+function computeStats(){
+  const cs=allCases();
+  const complete=cs.filter(c=>c.status==='complete');
+  const avgConf=complete.length?Math.round(complete.filter(c=>c.final.confidence==='high').length/complete.length*100):0;
+  const hireRate=complete.length?Math.round(complete.filter(c=>/hire/i.test(c.final.recommendation)&&!/no hire/i.test(c.final.recommendation)).length/complete.length*100):0;
+  const unresolved=complete.reduce((a,c)=>a+(c.final.unresolved_disagreements||[]).length,0);
+  return {total:cs.length,complete:complete.length,running:cs.filter(c=>c.status==='running').length,
+    newCount:cs.filter(c=>c.status==='new').length,avgConf,hireRate,unresolved};
+}
+function clearRecentCases(){
+  if(!CASES.length){ toast('ok','There are no saved cases to clear.'); return; }
+  if(!confirm('Clear all saved recent cases from this browser?')) return;
+  CASES=[];
+  persist();
+  currentCaseId=null;
+  renderDashboard();
+  renderSidebarBadges();
+  toast('ok','Recent cases cleared.');
+}
+function renderDashboard(){
+  const cs=allCases().slice().sort((a,b)=>b.createdAt-a.createdAt);
+  const st=computeStats();
+  document.getElementById('main-root').innerHTML=`
+    <div class="topbar">
+      <div class="topbar-left"><h1>Dashboard</h1><div class="sub">Panel activity across every case</div></div>
+      <div class="topbar-actions"><button class="btn btn-primary" onclick="navigate('newcase')"><svg class="icon" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>New case</button></div>
+    </div>
+    <div class="stat-row">
+      <div class="card stat-card"><div class="stat-label">Cases reviewed</div><div class="stat-value">${st.total}</div><div class="stat-delta">${st.complete} completed</div></div>
+      <div class="card stat-card"><div class="stat-label">High confidence</div><div class="stat-value">${st.avgConf}%</div><div class="stat-delta">of completed verdicts</div></div>
+      <div class="card stat-card"><div class="stat-label">Hire rate</div><div class="stat-value">${st.hireRate}%</div><div class="stat-delta">Hire or Strong Hire</div></div>
+      <div class="card stat-card"><div class="stat-label">Open disagreements</div><div class="stat-value">${st.unresolved}</div><div class="stat-delta">flagged, unresolved</div></div>
+    </div>
+    <div class="dash-grid">
+      <div class="col">
+        <div class="card">
+          <div class="card-header"><div class="card-title">Recent cases<span class="sub">Latest activity from the panel</span></div><div style="display:flex;gap:8px;align-items:center;"><button class="btn btn-ghost btn-sm" onclick="clearRecentCases()">Clear recent</button><a class="btn btn-ghost btn-sm" onclick="navigate('candidates')">View all</a></div></div>
+          ${cs.length?cs.slice(0,6).map(candRowHTML).join(''):emptyHTML('No cases yet','Convene your first panel to see it here.','navigate(\'newcase\')','Start a case')}
+        </div>
+      </div>
+      <div class="col">
+        <div class="card">
+          <div class="card-header"><div class="card-title">Pipeline status</div></div>
+          <div style="display:flex;flex-direction:column;gap:10px;">
+            <div class="toggle-row"><div class="t-title">New</div><span class="status-pill status-new">${st.newCount}</span></div>
+            <div class="toggle-row"><div class="t-title">Deliberating</div><span class="status-pill status-running">${st.running}</span></div>
+            <div class="toggle-row" style="border-bottom:none;"><div class="t-title">Verdict reached</div><span class="status-pill status-complete">${st.complete}</span></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header"><div class="card-title">The panel</div></div>
+          ${PKEYS.map(k=>{const p=PERSONAS[k];return `<div class="toggle-row"><div style="display:flex;align-items:center;gap:9px;"><div class="op-icon" style="width:24px;height:24px;background:var(${p.softVar});color:${p.color};"><svg class="icon" viewBox="0 0 24 24" style="width:13px;height:13px;">${p.icon}</svg></div><div class="t-title">${p.name}</div></div><a class="btn btn-ghost btn-sm" onclick="navigate('agents','${k}')">View</a></div>`;}).join('')}
+        </div>
+      </div>
+    </div>`;
+  updateLandingStats();
+}
+function emptyHTML(title,sub,fn,cta){
+  return `<div class="empty-state"><svg width="40" height="40" viewBox="0 0 24 24" class="icon"><path d="M6 2h9l5 5v15H6z"/><path d="M15 2v5h5"/></svg><h3>${esc(title)}</h3><p>${esc(sub)}</p>${fn?`<button class="btn btn-primary btn-sm" onclick="${fn}">${esc(cta)}</button>`:''}</div>`;
+}
+function candRowHTML(c){
+  const scorePill=c.status==='complete'?`<span class="score-pill ${scoreClass(c.final.final_score)}">${c.final.final_score}</span>`:`<span class="status-pill status-${c.status}">${c.status}</span>`;
+  return `<div class="cand-row" onclick="goCase('${c.id}')">
+    <div class="avatar">${esc(initials(c.name))}</div>
+    <div><div class="cand-name">${esc(c.name)}</div><div class="cand-role">${esc(c.role)}</div></div>
+    ${scorePill}
+  </div>`;
+}
+function updateLandingStats(){
+  const st=computeStats();
+  const el=document.getElementById('landing-stats');
+  if(!el) return;
+  el.innerHTML=`<div class="hero-stat"><b>${st.total}</b><span>Cases reviewed</span></div><div class="hero-stat"><b>4</b><span>Independent reviewers</span></div><div class="hero-stat"><b>${st.avgConf}%</b><span>High-confidence verdicts</span></div>`;
+}
+function renderSidebarBadges(){}
+
+/* ============================================================
+   RENDER: NEW CASE
+   ============================================================ */
+/* ============================================================
+   RESUME FILE UPLOAD (PDF / .txt)
+   ============================================================
+   pdf.js is loaded lazily from a CDN only when the person actually
+   picks a PDF, so the page has zero extra network cost otherwise.
+   Extraction happens entirely client-side — the raw file never
+   leaves the browser, only the extracted text goes into the form.
+============================================================ */
+let pdfJsLoadingPromise = null;
+function ensurePdfJs(){
+  if (window.pdfjsLib) return Promise.resolve();
+  if (pdfJsLoadingPromise) return pdfJsLoadingPromise;
+  pdfJsLoadingPromise = new Promise((resolve, reject) => {
+    const s = document.createElement('script');
+    s.src = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';
+    s.onload = () => {
+      try {
+        window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+        resolve();
+      } catch (err) { reject(err); }
+    };
+    s.onerror = () => reject(new Error('Could not load the PDF reader'));
+    document.head.appendChild(s);
+  });
+  return pdfJsLoadingPromise;
+}
+async function extractPdfText(file){
+  await ensurePdfJs();
+  const buf = await file.arrayBuffer();
+  const pdf = await window.pdfjsLib.getDocument({ data: buf }).promise;
+  let text = '';
+  for (let i = 1; i <= pdf.numPages; i++){
+    const page = await pdf.getPage(i);
+    const content = await page.getTextContent();
+    text += content.items.map(it => it.str).join(' ') + '\n\n';
+  }
+  return text.trim();
+}
+async function handleResumeFile(input){
+  const file = input.files && input.files[0];
+  if (!file) return;
+  const textarea = document.getElementById('nc-resume');
+  const status = document.getElementById('nc-resume-filename');
+  const isPdf = file.type === 'application/pdf' || /\.pdf$/i.test(file.name);
+  status.classList.remove('ok');
+  status.innerHTML = `<span class="spinner"></span> Reading ${esc(file.name)}…`;
+  try {
+    let text;
+    if (isPdf) {
+      text = await extractPdfText(file);
+    } else {
+      text = (await file.text()).trim();
+    }
+    if (!text) {
+      toast('err', 'Could not find readable text in that file — try pasting it instead.');
+      status.textContent = '';
+      return;
+    }
+    textarea.value = text;
+    status.classList.add('ok');
+    status.textContent = 'Loaded from ' + file.name;
+    toast('ok', isPdf ? 'Resume text extracted from PDF.' : 'Resume loaded from file.');
+  } catch (err) {
+    toast('err', 'Could not read that PDF — try pasting the text instead.');
+    status.textContent = '';
+  } finally {
+    input.value = ''; // allow re-selecting the same file later
+  }
+}
+
+function renderNewCase(){
+  document.getElementById('main-root').innerHTML=`
+    ${crumb([{label:'Dashboard',fn:"navigate('dashboard')"},{label:'New case'}])}
+    <div class="topbar"><div class="topbar-left"><h1>Convene a panel</h1><div class="sub">Paste a resume and interview transcript — the panel reads them once, independently</div></div></div>
+    <div class="card" style="max-width:820px;">
+      <div class="form-cols">
+        <div class="form-row"><label>Candidate name</label><input id="nc-name" placeholder="e.g. Jordan Lee"></div>
+        <div class="form-row"><label>Target role</label><input id="nc-role" placeholder="e.g. Senior Backend Engineer"></div>
+      </div>
+      <div class="form-row">
+        <label>Resume</label>
+        <div class="upload-row">
+          <label class="upload-btn" for="nc-resume-file"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M12 4 7 9M12 4l5 5"/><path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg>Upload PDF or .txt</label>
+          <input type="file" id="nc-resume-file" accept=".pdf,.txt,application/pdf,text/plain" style="display:none;" onchange="handleResumeFile(this)">
+          <span class="upload-filename" id="nc-resume-filename"></span>
+        </div>
+        <textarea id="nc-resume" placeholder="Paste the candidate's resume text here, or upload a PDF above..."></textarea>
+        <span class="hint">Plain text is fine — no formatting needed. PDFs are read entirely in your browser and converted to text before the panel sees them.</span>
+      </div>
+      <div class="form-row"><label>Interview transcript</label><textarea id="nc-transcript" placeholder="Paste the interview transcript here..."></textarea><span class="hint">The more specific the claims, the sharper the panel's evidence will be.</span></div>
+      <div style="display:flex;gap:10px;align-items:center;">
+        <button class="btn btn-primary" id="nc-submit" onclick="submitNewCase()"><svg class="icon" viewBox="0 0 24 24"><path d="M12 2 3 6v6c0 5 4 9 9 10 5-1 9-5 9-10V6l-9-4z"/></svg>Convene panel</button>
+        <button class="btn btn-ghost" onclick="fillSampleCase()">Fill sample data</button><span id="nc-sample-status" class="hint" style="margin:0;"></span>
+      </div>
+    </div>`;
+  ['nc-name','nc-role','nc-resume','nc-transcript'].forEach(id=>{
+    const el=document.getElementById(id);
+    if(el) el.addEventListener('input',()=>{ selectedSampleId=null; const status=document.getElementById('nc-sample-status'); if(status) status.textContent=''; });
+  });
+}
+function fillSampleCase(){
+  const sample=getNextSampleCase();
+  selectedSampleId=sample.id;
+  document.getElementById('nc-name').value=sample.name;
+  document.getElementById('nc-role').value=sample.role;
+  document.getElementById('nc-resume').value=sample.resume;
+  document.getElementById('nc-transcript').value=sample.transcript;
+  const status=document.getElementById('nc-sample-status');
+  if(status) status.textContent='';
+  toast('ok','Candidate data loaded.');
+}
+
+const MAX_REAL_CASES=25; // soft cap so a runaway loop or accidental spam can't exhaust the free API key
+async function submitNewCase(){
+  const name=document.getElementById('nc-name').value.trim();
+  const role=document.getElementById('nc-role').value.trim();
+  const resume=document.getElementById('nc-resume').value.trim();
+  const transcript=document.getElementById('nc-transcript').value.trim();
+  if(!name||!resume||!transcript){ toast('err','Add a name, a resume, and a transcript before convening the panel.'); return; }
+  if(CASES.filter(c=>!c.isDemo).length>=MAX_REAL_CASES){ toast('err','Case limit reached for this session. Clear old cases to continue.'); return; }
+  const btn=document.getElementById('nc-submit'); btn.disabled=true;
+  const sample = selectedSampleId ? SAMPLE_CASES.find(x=>x.id===selectedSampleId) : null;
+  const c={id:uid(),isDemo:false,isMock:!!sample,mockId:sample?.id||null,name,role:role||'Unspecified role',createdAt:Date.now(),status:'new',resume,transcript,profile:null,opinions:null,debate:null,final:null,stage:null};
+  CASES.unshift(c);
+  await persist();
+  selectedSampleId=null;
+  goCase(c.id);
+  runPipeline(c);
+}
+
+/* ============================================================
+   RENDER: CANDIDATES
+   ============================================================ */
+function renderCandidates(){
+  const cs=allCases().slice().sort((a,b)=>b.createdAt-a.createdAt);
+  document.getElementById('main-root').innerHTML=`
+    ${crumb([{label:'Dashboard',fn:"navigate('dashboard')"},{label:'Candidates'}])}
+    <div class="topbar"><div class="topbar-left"><h1>Candidates</h1><div class="sub">${cs.length} case${cs.length===1?'':'s'} on file</div></div>
+      <div class="topbar-actions"><button class="btn btn-primary" onclick="navigate('newcase')"><svg class="icon" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>New case</button></div>
+    </div>
+    <div class="card">${cs.length?cs.map(candRowHTML).join(''):emptyHTML('No candidates yet','Every case you run will show up here.','navigate(\'newcase\')','Start a case')}</div>`;
+}
+
+/* ============================================================
+   RENDER: CASE DETAIL (the pipeline)
+   ============================================================ */
+function stepState(c,stepKey){
+  const order=['profile','agents','debate','final'];
+  if(c.status==='error'){
+    const idx=order.indexOf(c.stage);
+    const sIdx=order.indexOf(stepKey);
+    if(sIdx<idx) return 'done';
+    if(sIdx===idx) return 'error';
+    return 'pending';
+  }
+  if(c.status==='complete') return 'done';
+  if(c.status==='new') return 'pending';
+  const idx=order.indexOf(c.stage);
+  const sIdx=order.indexOf(stepKey);
+  if(sIdx<idx) return 'done';
+  if(sIdx===idx) return 'active';
+  return 'pending';
+}
+function renderCaseDetail(id){
+  const c=findCase(id);
+  currentCaseId=id;
+  if(!c){ document.getElementById('main-root').innerHTML=emptyHTML('Case not found','It may have been removed.',"navigate('candidates')",'Back to candidates'); return; }
+  const steps=[['profile','Profile brief'],['agents','Independent opinions'],['debate','Deliberation'],['final','Verdict']];
+  let html=`
+    ${crumb([{label:'Dashboard',fn:"navigate('dashboard')"},{label:'Candidates',fn:"navigate('candidates')"},{label:c.name}])}
+    <div class="topbar">
+      <div class="topbar-left"><h1>${esc(c.name)}</h1><div class="sub">${esc(c.role)} · opened ${fmtDate(c.createdAt)}</div></div>
+      <div class="topbar-actions">
+        <span class="status-pill status-${c.status}">${c.status==='running'?'deliberating':c.status}</span>
+        ${c.status==='error'?`<button class="btn btn-primary btn-sm" onclick="retryCase('${c.id}')">Retry</button>`:''}
+      </div>
+    </div>
+    <div class="stepper">`;
+  steps.forEach((s,i)=>{
+    const st=stepState(c,s[0]);
+    html+=`<div class="step ${st}"><div class="step-num">${st==='done'?'✓':st==='error'?'!':i+1}</div><div class="step-label">${s[1]}</div></div>`;
+    if(i<steps.length-1) html+='<div class="step-connector"></div>';
+  });
+  html+=`</div>`;
+
+  if(c.status==='error'){
+    html+=`<div class="card" style="border-color:rgba(194,96,106,0.35);margin-bottom:18px;"><div class="card-title" style="color:var(--bad);">Pipeline stopped</div><p style="font-size:12.5px;color:var(--text-dim);margin:8px 0 0;">${esc(c.errorMsg||'Unknown error')}</p></div>`;
+  }
+
+  // Profile
+  html+=`<div class="card pipeline-card ${!c.profile?'pending':''}"><div class="card-header"><div class="card-title">Profile brief<span class="sub">Facts every reviewer works from</span></div></div>`;
+  if(c.profile){
+    html+=`<div style="margin-bottom:10px;font-size:12.5px;color:var(--text-dim);"><b>${esc(c.profile.name)}</b> — ${esc(c.profile.target_role)} · ${esc(c.profile.years_experience)}</div>
+      <div style="margin-bottom:10px;">${(c.profile.skills||[]).map(s=>`<span class="skill-chip">${esc(s)}</span>`).join('')}</div>
+      <div>${(c.profile.claims||[]).map(cl=>`<span class="claim-chip">${esc(cl.text)} <span class="mono" style="color:var(--text-faint);">· ${esc(cl.source)}</span></span>`).join('')}</div>`;
+  }else{
+    html+=`<div class="loading-row"><div class="spinner"></div>Reading resume and transcript…</div>`;
+  }
+  html+=`</div>`;
+
+  // Opinions
+  html+=`<div class="card pipeline-card ${!c.opinions?'pending':''}"><div class="card-header"><div class="card-title">Independent opinions<span class="sub">Formed in isolation — no reviewer has seen another's take</span></div></div>`;
+  if(c.opinions){
+    html+=`<div class="opinion-grid">`+PKEYS.map(k=>{
+      const p=PERSONAS[k];
+      const raw = c.opinions && typeof c.opinions === 'object' ? c.opinions[k] : null;
+      if(!raw){
+        return `<div class="opinion-card sealed"><div class="seal-mini"><svg class="icon" viewBox="0 0 24 24">${p.icon}</svg></div><div style="font-size:12px;color:var(--text-faint);">${p.name} is reviewing<br>in a sealed room…</div></div>`;
+      }
+      const o=normalizeOpinion(raw);
+      return `<div class="opinion-card">
+        <div class="op-head"><div class="op-icon" style="background:var(${p.softVar});color:${p.color};"><svg class="icon" viewBox="0 0 24 24" style="width:14px;height:14px;">${p.icon}</svg></div>
+          <div><div class="op-name">${p.name}</div><div class="op-conf">${esc(o.confidence)} confidence</div></div>
+          <div class="op-score" style="color:${p.color};">${o.score}</div></div>
+        <div class="op-verdict">${esc(o.verdict)}</div>
+        ${(o.quotes||[]).map(q=>`<div class="op-quote">“${esc(q.text)}”<span class="qn">${esc(q.note)}</span></div>`).join('')}
+        ${(o.concerns&&o.concerns.length)?`<div class="op-concerns"><div class="oc-label">Concerns</div><ul>${o.concerns.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`:''}
+      </div>`;
+    }).join('')+`</div>`;
+  }else if(c.profile){
+    html+=`<div class="opinion-grid">`+PKEYS.map(k=>{const p=PERSONAS[k];return `<div class="opinion-card sealed"><div class="seal-mini"><svg class="icon" viewBox="0 0 24 24">${p.icon}</svg></div><div style="font-size:12px;color:var(--text-faint);">${p.name} is reviewing<br>in a sealed room…</div></div>`;}).join('')+`</div>`;
+  }else{
+    html+=`<div class="loading-row" style="color:var(--text-faint);opacity:.6;">Waiting on the profile brief…</div>`;
+  }
+  html+=`</div>`;
+
+  // Debate
+  html+=`<div class="card pipeline-card ${!c.debate?'pending':''}"><div class="card-header"><div class="card-title">Deliberation<span class="sub">The panel responds to each other, out loud</span></div>${c.debate?`<button class="btn btn-sm" onclick="playDeliberation('${c.id}')" id="play-btn">${speaking?'⏸ Stop':'▶ Play deliberation'}</button>`:''}</div>`;
+  if(c.debate){
+    const debateTurns = Array.isArray(c.debate.turns) ? c.debate.turns : [];
+    html+=`<div class="debate-transcript" id="debate-turns">`+debateTurns.map((t,i)=>{
+      const p=PERSONAS[t.persona]||PERSONAS.tech;
+      return `<div class="debate-turn" data-turn="${i}"><div class="dt-avatar" style="background:var(${p.softVar});color:${p.color};"><svg class="icon" viewBox="0 0 24 24" style="width:15px;height:15px;">${p.icon}</svg></div>
+        <div class="dt-body"><div class="dt-name" style="color:${p.color};">${p.name}</div><div class="dt-text">${esc(t.text)}</div>${t.revised_score!=null?`<div class="dt-revised">↻ revised to ${t.revised_score}</div>`:''}</div></div>`;
+    }).join('')+`</div>`;
+    if(c.debate.unresolved_disagreements&&c.debate.unresolved_disagreements.length){
+      html+=`<div class="disagree-box"><div class="db-label">Flagged, not resolved</div><ul>${c.debate.unresolved_disagreements.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`;
+    }
+  }else if(c.opinions){
+    html+=`<div class="loading-row"><div class="spinner"></div>Opening the floor for deliberation…</div>`;
+  }else{
+    html+=`<div class="loading-row" style="color:var(--text-faint);opacity:.6;">Waiting on independent opinions…</div>`;
+  }
+  html+=`</div>`;
+
+  // Final
+  html+=`<div class="card pipeline-card ${!c.final?'pending':''}"><div class="card-header"><div class="card-title">Verdict<span class="sub">Reasoned by the panel chair — never an average</span></div>${c.final?`<button class="btn btn-sm" onclick="exportReport('${c.id}')">⤓ Export report</button>`:''}</div>`;
+  if(c.final){
+    html+=`<div class="verdict-card">
+      <div class="verdict-seal"><svg class="icon" viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M12 2 3 6v6c0 5 4 9 9 10 5-1 9-5 9-10V6l-9-4z"/></svg></div>
+      <div class="verdict-rec ${recClass(c.final.recommendation)}">${esc(c.final.recommendation)}</div>
+      <div class="verdict-conf">${esc(c.final.confidence)} confidence · synthesized score ${c.final.final_score}</div>
+      <div class="verdict-reasoning">${esc(c.final.reasoning)}</div>
+      <div class="verdict-cols">
+        <div class="vc-box strengths"><div class="vc-label">Strengths</div><ul>${c.final.strengths.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>
+        <div class="vc-box concerns"><div class="vc-label">Concerns</div><ul>${c.final.concerns.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>
+      </div>
+      ${(c.final.unresolved_disagreements&&c.final.unresolved_disagreements.length)?`<div class="disagree-box" style="text-align:left;max-width:700px;margin:18px auto 0;"><div class="db-label">Still unresolved</div><ul>${c.final.unresolved_disagreements.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`:''}
+    </div>`;
+  }else if(c.debate){
+    html+=`<div class="loading-row"><div class="spinner"></div>The chair is weighing the evidence…</div>`;
+  }else{
+    html+=`<div class="loading-row" style="color:var(--text-faint);opacity:.6;">Waiting on deliberation…</div>`;
+  }
+  html+=`</div>`;
+
+  document.getElementById('main-root').innerHTML=html;
+}
+function retryCase(id){
+  const c=findCase(id);
+  if(!c) return;
+  c.status='new'; c.stage=null; c.profile=null; c.opinions=null; c.debate=null; c.final=null; c.errorMsg=null;
+  runPipeline(c);
+}
+function exportReport(id){
+  const c=findCase(id);
+  if(!c||!c.final) return;
+  const lines=[
+    'HIRESENSE — PANEL REPORT',
+    '========================',
+    'Candidate: '+c.name, 'Role: '+c.role, 'Date: '+new Date(c.createdAt).toLocaleDateString(),
+    '', 'RECOMMENDATION: '+c.final.recommendation+' (confidence: '+c.final.confidence+', score: '+c.final.final_score+')',
+    '', 'REASONING:', c.final.reasoning,
+    '', 'STRENGTHS:', ...c.final.strengths.map(s=>'- '+s),
+    '', 'CONCERNS:', ...c.final.concerns.map(s=>'- '+s),
+  ];
+  if(c.final.unresolved_disagreements&&c.final.unresolved_disagreements.length){
+    lines.push('', 'UNRESOLVED DISAGREEMENTS:', ...c.final.unresolved_disagreements.map(s=>'- '+s));
+  }
+  const blob=new Blob([lines.join('\n')],{type:'text/plain'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a'); a.href=url; a.download=c.name.replace(/\s+/g,'_')+'_report.txt'; a.click();
+  URL.revokeObjectURL(url);
+  toast('ok','Report downloaded.');
+}
+function playDeliberation(id){
+  const c=findCase(id);
+  if(!c||!c.debate) return;
+  if(!('speechSynthesis' in window)){ toast('err','Voice playback isn\'t supported in this browser.'); return; }
+  if(speaking){ window.speechSynthesis.cancel(); speaking=false; document.querySelectorAll('.debate-turn').forEach(t=>t.classList.remove('speaking')); const b=document.getElementById('play-btn'); if(b) b.textContent='▶ Play deliberation'; return; }
+  speaking=true;
+  const b=document.getElementById('play-btn'); if(b) b.textContent='⏸ Stop';
+  const turns=c.debate.turns; let i=0;
+  function next(){
+    document.querySelectorAll('.debate-turn').forEach(t=>t.classList.remove('speaking'));
+    if(!speaking||i>=turns.length){ speaking=false; if(b) b.textContent='▶ Play deliberation'; return; }
+    const row=document.querySelector('.debate-turn[data-turn="'+i+'"]');
+    if(row){ row.classList.add('speaking'); row.scrollIntoView({behavior:'smooth',block:'center'}); }
+    const p=PERSONAS[turns[i].persona]||PERSONAS.tech;
+    const u=new SpeechSynthesisUtterance(turns[i].text);
+    u.pitch=p.pitch; u.rate=1;
+    u.onend=()=>{ i++; next(); };
+    u.onerror=()=>{ i++; next(); };
+    window.speechSynthesis.speak(u);
+  }
+  next();
+}
+
+/* ============================================================
+   RENDER: AGENTS OVERVIEW
+   ============================================================ */
+function renderAgents(tab){
+  currentAgentTab=tab||'tech';
+  const complete=allCases().filter(c=>c.status==='complete');
+  document.getElementById('main-root').innerHTML=`
+    ${crumb([{label:'Dashboard',fn:"navigate('dashboard')"},{label:'The Panel'}])}
+    <div class="topbar"><div class="topbar-left"><h1>The Panel</h1><div class="sub">Independent opinion history across every case</div></div></div>
+    <div class="tabs">${PKEYS.map(k=>{const p=PERSONAS[k];return `<div class="tab ${k===currentAgentTab?'active':''}" onclick="renderAgents('${k}')"><svg class="icon" viewBox="0 0 24 24" style="width:14px;height:14px;color:${p.color};">${p.icon}</svg>${p.name}</div>`;}).join('')}</div>
+    <div id="agent-body"></div>`;
+  renderAgentBody(currentAgentTab,complete);
+}
+function renderAgentBody(k,complete){
+  const p=PERSONAS[k];
+  const scores=complete.map(c=>c.opinions[k].score);
+  const avg=scores.length?Math.round(scores.reduce((a,b)=>a+b,0)/scores.length):0;
+  const dash=314, offset=Math.round(314*(1-avg/100));
+  const recent=complete.slice().sort((a,b)=>b.createdAt-a.createdAt).slice(0,6);
+  document.getElementById('agent-body').innerHTML=`
+    <div class="agent-summary">
+      <div class="card" style="text-align:center;">
+        <div class="agent-avg-ring"><svg width="120" height="120" viewBox="0 0 120 120"><circle cx="60" cy="60" r="50" fill="none" stroke="var(--surface-3)" stroke-width="10"/><circle cx="60" cy="60" r="50" fill="none" stroke="${p.color}" stroke-width="10" stroke-linecap="round" stroke-dasharray="${dash}" stroke-dashoffset="${offset}" transform="rotate(-90 60 60)"/></svg><b>${avg||'—'}</b></div>
+        <div style="font-size:12px;color:var(--text-faint)">Average ${p.name} score across ${complete.length} case${complete.length===1?'':'s'}</div>
+      </div>
+      <div class="card">
+        <div class="card-header"><div class="card-title">Recent ${p.name} opinions</div></div>
+        ${recent.length?recent.map(c=>`<div class="thread-item" onclick="goCase('${c.id}')"><div class="thread-top"><span class="cand-name">${esc(c.name)}</span><span class="thread-time">${fmtDate(c.createdAt)}</span></div><div class="thread-quote">"${esc(c.opinions[k].verdict)}" — score ${c.opinions[k].score}.</div></div>`).join(''):emptyHTML('No opinions yet','Run a case to see this reviewer in action.',null,null)}
+      </div>
+    </div>`;
+}
+
+/* ============================================================
+   RENDER: REPORTS
+   ============================================================ */
+function renderReports(){
+  const complete=allCases().filter(c=>c.status==='complete').sort((a,b)=>b.createdAt-a.createdAt);
+  document.getElementById('main-root').innerHTML=`
+    ${crumb([{label:'Dashboard',fn:"navigate('dashboard')"},{label:'Reports'}])}
+    <div class="topbar"><div class="topbar-left"><h1>Reports</h1><div class="sub">${complete.length} verdict${complete.length===1?'':'s'} on record</div></div></div>
+    <div class="card">${complete.length?complete.map(c=>`
+      <div class="report-row" onclick="goCase('${c.id}')">
+        <div class="report-icon"><svg class="icon" viewBox="0 0 24 24"><path d="M6 2h9l5 5v15H6z"/><path d="M15 2v5h5"/></svg></div>
+        <div><div class="report-title">${esc(c.name)}</div><div class="report-meta">${esc(c.role)} · ${fmtDate(c.createdAt)}</div></div>
+        <div class="report-right"><span class="mono ${recClass(c.final.recommendation)}" style="font-size:12px;font-weight:600;">${esc(c.final.recommendation)}</span><span class="score-pill ${scoreClass(c.final.final_score)}">${c.final.final_score}</span></div>
+      </div>`).join(''):emptyHTML('No reports yet','Completed cases will appear here as reports.','navigate(\'newcase\')','Start a case')}
+    </div>`;
+}
+
+/* ============================================================
+   RENDER: SETTINGS
+   ============================================================ */
+function renderSettings(){
+  document.getElementById('main-root').innerHTML=`
+    ${crumb([{label:'Dashboard',fn:"navigate('dashboard')"},{label:'Settings'}])}
+    <div class="topbar"><div class="topbar-left"><h1>Settings</h1><div class="sub">Workspace preferences and panel controls</div></div></div>
+    <div class="card" style="max-width:760px;">
+      <div class="card-header"><div class="card-title">Panel preferences<span class="sub">Control how the review experience behaves in this browser</span></div></div>
+      <div class="toggle-row"><div><div class="t-title">Independent review first</div><div class="t-sub">Keep every reviewer isolated until deliberation begins</div></div><button class="switch on" type="button" aria-label="Independent review first"></button></div>
+      <div class="toggle-row"><div><div class="t-title">Show unresolved disagreements</div><div class="t-sub">Keep open questions visible in the final verdict</div></div><button class="switch on" type="button" aria-label="Show unresolved disagreements"></button></div>
+      <div class="toggle-row"><div><div class="t-title">Deliberation replay</div><div class="t-sub">Allow the panel discussion to be replayed with reviewer voices</div></div><button class="switch on" type="button" aria-label="Deliberation replay"></button></div>
+      <div class="toggle-row" style="border-bottom:none;"><div><div class="t-title">Progressive generation</div><div class="t-sub">Reveal analysis stages gradually instead of showing everything at once</div></div><button class="switch on" type="button" aria-label="Progressive generation"></button></div>
+    </div>
+    <div class="card" style="max-width:760px;margin-top:16px;">
+      <div class="card-header"><div class="card-title">Model configuration</div></div>
+      <div class="form-row"><label>Reasoning model</label><input value="${MODEL}" disabled></div>
+      <div class="form-row"><label>Reviewers</label><input value="4 independent reviewers" disabled></div>
+      <div class="hint">Profile extraction, independent reviews, deliberation, and the final verdict are presented as separate analysis stages.</div>
+    </div>
+    <div class="card" style="max-width:760px;margin-top:16px;">
+      <div class="card-header"><div class="card-title">Local data</div></div>
+      <div class="toggle-row" style="border-bottom:none;"><div><div class="t-title">Recent case history</div><div class="t-sub">Cases saved in this browser are kept locally for quick access.</div></div><button class="btn btn-ghost btn-sm" onclick="clearRecentCases()">Clear recent cases</button></div>
+    </div>`;
+}
+
+/* ============================================================
+   INIT
+   ============================================================ */
+(async function init(){
+  seedDemo();
+  await loadCases();
+  updateLandingStats();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,18 @@
+{
+  "name": "hiresense",
+  "version": "1.1.0",
+  "private": true,
+  "description": "HireSense — Multi Agent AI Interview Panel Simulator",
+  "scripts": {
+    "check": "npm run syntax && npm test",
+    "syntax": "node --check pipeline.js && node --check api/chat.js",
+    "test": "jest --runInBand",
+    "test:watch": "jest --watch",
+    "format": "prettier --write index.html pipeline.js api/chat.js pipeline.test.js package.json README-API-SETUP.md",
+    "format:check": "prettier --check index.html pipeline.js api/chat.js pipeline.test.js package.json README-API-SETUP.md"
+  },
+  "devDependencies": {
+    "jest": "^29.7.0",
+    "prettier": "^3.6.2"
+  }
+}
